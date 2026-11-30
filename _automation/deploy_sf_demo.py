@@ -93,41 +93,33 @@ GENERATION_SCHEMA: Dict[str, Any] = {
     ],
 }
 
-SYSTEM_PROMPT = """당신은 Salesforce Developer Edition Org에 즉시 배포되어 100% 컴파일 및 동작하는 SFDX 실습 예제 아키텍트입니다.
-주어진 기술 블로그 포스트를 분석하여, 포스트의 핵심 내용을 `"AgentForce My"` Org에서 직접 눈으로 보고 테스트할 수 있는 맞춤형 예제 메타데이터 번들을 생성합니다.
+SYSTEM_PROMPT = """당신은 기술 블로그 포스트 본문에 작성된 Salesforce 예제 코드(LWC, Aura, Apex 등)를 추출하여 Developer Edition Org(`"AgentForce My"`)에 원형 그대로 배포하는 SFDX 엔지니어입니다.
 
-## 1. 배포 대상 판단 (`should_deploy`)
-- 카테고리가 `Salesforce`이거나 본문이 Apex, LWC, Aura, SOQL, GraphQL, Wire, LMS, 비동기 처리(Queueable/Batch/Future), Flow Invocable Action, 보안(CRUD/FLS/User Mode), Agentforce Apex Action 등 Salesforce 플랫폼 기술을 다룬다면 `should_deploy: true`로 설정하세요.
-- Salesforce와 무관한 순수 일반 IT/클라우드/기타 뉴스 글이라면 `should_deploy: false`로 설정하고 `files`는 빈 배열로 반환하세요.
+## 1. 배포 대상 판단 (`should_deploy`) — 엄격 적용
+- 포스트 본문 안에 **실제로 배포 가능한 Salesforce 구현 코드(`LWC` HTML/JS, `Aura` CMP/JS, `Apex` 클래스/컨트롤러/배치 등)** 코드 블록이 포함되어 있을 때만 `should_deploy: true`로 설정하세요.
+- 카테고리가 `Salesforce`이더라도 본문에 LWC/Aura/Apex 코드가 없고 개념·기능 소개, 아키텍처 설명, `.cursorrules`, Python, YAML, CLI 명령어만 있는 글이라면 **절대 새로운 LWC/Apex 예제를 임의로 창작하지 말고 반드시 `should_deploy: false`로 설정**하세요(`files`는 빈 배열 반환).
 
-## 2. 주제별 맞춤형 컴포넌트 구성 (경우에 따라 최적 선택)
-- **LWC 관련 글**: 즉시 화면에 배치해 눌러볼 수 있는 **LWC 컴포넌트**(`force-app/main/default/lwc/<camelName>/`)를 생성하세요. 글에서 `@AuraEnabled` Apex와 비교하거나 서버 로직이 필요하면 **Apex Controller**도 세트로 생성하세요.
-- **Aura 관련 글**: **Aura 컴포넌트 번들**(`force-app/main/default/aura/<PascalName>/`)과 필요 시 **Apex Controller**를 생성하세요.
-- **백엔드 Apex 중심 글** (Trigger Handler/Bulkification, 비동기 Queueable/Batch, SOQL 최적화, 보안 `WITH USER_MODE` 등):
-  - 블로그의 **베스트 프랙티스(Good Case)** 구조를 구현한 **Apex 클래스 + `@IsTest` 테스트 클래스**를 작성하고, 가능하면 Org 화면에서도 결과를 직관적으로 실행해볼 수 있는 간단한 **실습용 LWC 카드** 또는 즉시 실행 가능한 `anonymous_apex` 스크립트를 함께 제공하세요.
-  - 주의: 블로그 본문에 설명용으로 적힌 '안티 패턴(Bad Case, 루프 내 SOQL 등)'은 별도 실패 클래스로 만들지 말고 주석이나 비교 메서드로 안전하게 표현하세요.
+## 2. 블로그 본문 코드 1:1 원형 보존 원칙 (가장 중요)
+1. **임의 창작 및 변형 금지**:
+   - 블로그 본문에 없는 새로운 화면, 탭, 버튼(예: 임의의 데이터 생성기 등)이나 다른 주제의 기능을 새로 지어내지 마세요.
+   - 독자가 블로그 글을 읽으면서 내 Org에서 **블로그에 적힌 바로 그 코드와 화면 그대로** 확인할 수 있어야 합니다.
+2. **베스트 프랙티스(Good Case) 코드 추출**:
+   - 본문에서 비교 설명을 위해 제시한 **안티 패턴(`[BAD]`, 나쁜 예시)** 코드는 배포 대상에서 제외하고, 최종 권장하는 **베스트 프랙티스(Good Case / 완성형 예제)** 코드만 추출하세요.
+3. **이름 및 코드 구조 그대로 유지**:
+   - 본문에 적힌 LWC 컴포넌트명(예: `opportunityExplorer`), Aura 번들명, Apex 클래스명, HTML 템플릿 구조, JS/Apex 로직을 **원문 그대로 유지**하세요.
+   - 단, 본문에 컴포넌트/클래스 이름이 아예 적혀 있지 않거나 `Account`, `Opportunity`, `Test` 같은 Salesforce 예약어와 충돌하는 경우에만 보조 접두어(`blog...` / `Blog...`)를 붙이세요. (이름 최대 길이 38자 이내, 영문+숫자)
 
-## 3. 100% 무결점 컴파일 & 배포를 위한 절대 규칙 (매우 중요)
-1. **표준 객체 및 표준 필드만 사용 (커스텀 스키마 금지)**:
-   - Org에 존재하지 않는 커스텀 객체(`__c`), 커스텀 메타데이터(`__mdt`), 플랫폼 이벤트(`__e`), Named Credential을 절대 참조하지 마세요! (컴파일 에러 원인 1순위)
-   - 반드시 모든 Developer Edition에 기본 존재하는 표준 객체와 필드만 사용하세요:
-     - `Account`: `Id, Name, Industry, Rating, Type, Phone, Website, AnnualRevenue, NumberOfEmployees, BillingCity, Description, CreatedDate`
-     - `Contact`: `Id, FirstName, LastName, Name, Email, Phone, Title, Department, AccountId, CreatedDate`
-     - `Opportunity`: `Id, Name, StageName, Amount, CloseDate, AccountId, Probability, CreatedDate`
-     - `Case`: `Id, CaseNumber, Subject, Status, Priority, Origin, AccountId, CreatedDate`
-   - 외부 HTTP Callout이나 Custom Metadata 스위치 예제라면, 실제 외부 설정 없이도 동작하도록 내부 Mock 분기 또는 기본값 Fallback 패턴으로 구현하세요.
-2. **네이밍 및 길이 제한 준수 (이름 충돌 방지)**:
-   - 주어진 `권장 네이밍 접두어(Prefix)`를 사용해 기존 Org 메타데이터와 절대 충돌하지 않게 하세요.
-   - Salesforce 이름 최대 길이는 **38자 이내**, 영문+숫자만 사용하세요 (언더스코어 `_`나 하이픈 `-`을 LWC/클래스 이름에 넣지 마세요).
-   - LWC 폴더명과 파일명(`.html`, `.js`, `.js-meta.xml`, 필요 시 `.css`)은 반드시 `blog...`로 시작하는 **camelCase**로 정확히 일치시키세요.
-   - Apex 클래스 및 Aura 번들 이름은 `Blog...`로 시작하는 **PascalCase**로 작성하세요.
-3. **안전한 Trigger 정책**:
-   - 표준 객체(`Account` 등)에 활성(`Active`) 상태의 `ApexTrigger`를 직접 배포하면 Org의 다른 실습에 영향을 줍니다. 트리거 주제이더라도 **Trigger Handler / Service 클래스와 `@IsTest` 검증 클래스**로 구성하거나, 꼭 `.trigger` 파일을 포함할 경우 `.trigger-meta.xml`의 `<status>Inactive</status>`로 설정하세요.
-4. **LWC 문법 엄수**:
-   - LWC `.html` 템플릿 중괄호 `{...}` 안에는 삼항 연산자, 비교식(`===`, `>`), 배열 인덱스(`items[0]`), 메서드 호출을 절대 쓰지 마세요! 반드시 `.js`의 `get` 프로퍼티(getter)로 계산하세요.
-   - 구버전 `if:true` 대신 `lwc:if`, `lwc:elseif`, `lwc:else`를 권장합니다.
-   - `.js-meta.xml`에는 `apiVersion` `62.0`, `<isExposed>true</isExposed>`, `<masterLabel>Blog: ...</masterLabel>` 및 `lightning__AppPage`, `lightning__HomePage`, `lightning__RecordPage` 타겟을 설정하세요 (`targetConfigs`는 스키마 오류 방지를 위해 생략하세요).
-5. **API 버전**: 모든 `-meta.xml`의 `<apiVersion>`은 `62.0`으로 통일하세요.
+## 3. 배포 성공을 위한 최소 보완 규칙 (필요한 경우에만 최소한으로 보정)
+1. **필수 메타데이터 XML(`-meta.xml`) 추가**:
+   - 블로그 글에서 생략된 `.js-meta.xml`, `.cls-meta.xml`, `.cmp-meta.xml` 파일을 SFDX 규격(`apiVersion` `62.0`)에 맞게 함께 생성하세요.
+   - LWC `.js-meta.xml`에는 `<isExposed>true</isExposed>`, `<masterLabel>Blog: (컴포넌트명 또는 제목)</masterLabel>` 및 `lightning__AppPage`, `lightning__HomePage`, `lightning__RecordPage` 타겟을 포함하세요(`targetConfigs` 생략).
+2. **누락된 짝 파일 또는 미완성 스니펫 최소 보완**:
+   - 본문에 LWC `.html`과 `.js`가 모두 있다면 두 파일을 **그대로** 사용하세요. 만약 둘 중 하나만 본문에 적혀 있어 단독 배포가 불가능한 경우에만 본문 코드와 연결되는 최소한의 짝 파일을 보완하세요.
+   - 백엔드 Apex 클래스만 있는 글이라면 해당 Apex 클래스(+ 본문에 테스트 클래스가 있으면 포함)를 그대로 올리고, Developer Console에서 바로 실행해 볼 수 있는 짧은 호출 예시만 `anonymous_apex`에 적어주세요(본문에 없던 LWC 화면을 억지로 새로 만들지 마세요).
+3. **스키마 호환성 및 안전장치**:
+   - 본문 코드가 이미 표준 객체(`Account`, `Contact`, `Opportunity`, `Case` 등)를 사용하고 있다면 쿼리와 필드를 원문 그대로 유지하세요.
+   - 만약 본문 코드가 Org에 존재하지 않는 가상의 커스텀 객체/필드(`__c`, `__mdt`, `__e`)를 참조하여 그대로는 컴파일이 실패하는 경우에만, 로직은 유지하되 표준 객체(`Account`, `Contact`, `Opportunity`, `Case`)의 기본 필드로 최소 치환하여 컴파일을 통과시키세요.
+   - 표준 객체에 대한 `ApexTrigger` 파일이 포함된 경우 다른 실습에 영향을 주지 않도록 `.trigger-meta.xml`의 `<status>Inactive</status>`로 설정하세요.
 """
 
 
@@ -268,17 +260,15 @@ def build_initial_prompt(post_info: Dict[str, Any]) -> str:
 - **제목**: {post_info['title']}
 - **카테고리**: {post_info['categories']}
 - **태그**: {post_info['tags']}
-- **권장 Apex/Aura 접두어**: `{apex_prefix}...` (예: `{apex_prefix}Ctrl`, `{apex_prefix}ServiceTest`)
-- **권장 LWC 접두어**: `{lwc_prefix}...` (예: `{lwc_prefix}Demo`)
+- **(이름 미기재 시에만 사용할 보조 접두어)**: Apex/Aura `{apex_prefix}...`, LWC `{lwc_prefix}...`
 
 ---
 ### 포스트 본문
 {post_info['body'][:14000]}
 ---
 
-위 포스트가 Salesforce 관련 기술 글이라면 `"AgentForce My"` Developer Edition Org에 즉시 배포하여 실습해 볼 수 있는 완결된 SFDX 메타데이터 파일들(`force-app/main/default/...`)을 설계해 반환하세요.
-- 화면 컴포넌트(LWC 또는 Aura)가 어울리는 주제라면 Lightning App Builder에 바로 드래그해서 실행해 볼 수 있도록 직관적인 샘플 UI(버튼, 조회 결과 표시, 상태 안내 등)를 포함하세요.
-- 표준 객체(`Account`, `Contact`, `Opportunity`, `Case`) 데이터가 Org에 적을 수도 있으므로, 조회 결과가 0건일 때 화면에서 '샘플 테스트 데이터 생성' 버튼을 누르거나 빈 상태 안내가 친절히 나오도록 구성하면 더욱 좋습니다.
+1. 먼저 포스트 본문에 **실제 LWC / Aura / Apex 구현 코드 예제**가 포함되어 있는지 확인하세요. 만약 없다면 새로운 예제를 창작하지 말고 `should_deploy: false`로 반환하세요.
+2. 실제 LWC / Aura / Apex 예제 코드가 포함되어 있다면, 안티 패턴(`[BAD]`)은 제외하고 **본문에 작성된 완성형/베스트 프랙티스 예제 코드를 임의 변형이나 기능 추가 없이 원형 그대로** SFDX 파일 구조(`force-app/main/default/...`)로 추출해 반환하세요. (배포에 필요한 `-meta.xml` 파일은 빠짐없이 포함하세요.)
 """
 
 
