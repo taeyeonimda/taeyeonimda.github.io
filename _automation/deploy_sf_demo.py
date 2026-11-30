@@ -112,7 +112,8 @@ SYSTEM_PROMPT = """당신은 기술 블로그 포스트 본문에 작성된 Sale
 ## 3. 배포 성공을 위한 최소 보완 규칙 (필요한 경우에만 최소한으로 보정)
 1. **필수 메타데이터 XML(`-meta.xml`) 추가**:
    - 블로그 글에서 생략된 `.js-meta.xml`, `.cls-meta.xml`, `.cmp-meta.xml` 파일을 SFDX 규격(`apiVersion` `62.0`)에 맞게 함께 생성하세요.
-   - LWC `.js-meta.xml`에는 `<isExposed>true</isExposed>`, `<masterLabel>Blog: (컴포넌트명 또는 제목)</masterLabel>` 및 `lightning__AppPage`, `lightning__HomePage`, `lightning__RecordPage` 타겟을 포함하세요(`targetConfigs` 생략).
+   - LWC `.js-meta.xml`에는 `<isExposed>true</isExposed>`, `<masterLabel>Blog: (컴포넌트명 또는 제목)</masterLabel>` 및 `lightning__AppPage`, `lightning__HomePage`, `lightning__RecordPage`, `lightning__Tab` 타겟을 모두 포함하세요(`targetConfigs` 생략).
+   - Aura `.cmp`인 경우 탭과 페이지 모두에서 쓸 수 있도록 `implements="force:appHostable,flexipage:availableForAllPageTypes"`를 포함하세요.
 2. **누락된 짝 파일 또는 미완성 스니펫 최소 보완**:
    - 본문에 LWC `.html`과 `.js`가 모두 있다면 두 파일을 **그대로** 사용하세요. 만약 둘 중 하나만 본문에 적혀 있어 단독 배포가 불가능한 경우에만 본문 코드와 연결되는 최소한의 짝 파일을 보완하세요.
    - 백엔드 Apex 클래스만 있는 글이라면 해당 Apex 클래스(+ 본문에 테스트 클래스가 있으면 포함)를 그대로 올리고, Developer Console에서 바로 실행해 볼 수 있는 짧은 호출 예시만 `anonymous_apex`에 적어주세요(본문에 없던 LWC 화면을 억지로 새로 만들지 마세요).
@@ -347,9 +348,41 @@ def default_lwc_meta_xml(comp_name: str, title: str) -> str:
         "        <target>lightning__AppPage</target>\n"
         "        <target>lightning__HomePage</target>\n"
         "        <target>lightning__RecordPage</target>\n"
+        "        <target>lightning__Tab</target>\n"
         "    </targets>\n"
         "</LightningComponentBundle>\n"
     )
+
+
+def ensure_lwc_meta_targets(meta_xml: str) -> str:
+    """AI가 생성한 .js-meta.xml에도 isExposed=true 및 lightning__Tab 타겟이 항상 포함되도록 보정합니다."""
+    updated = re.sub(
+        r"<isExposed>\s*false\s*</isExposed>",
+        "<isExposed>true</isExposed>",
+        meta_xml,
+    )
+    if "<target>lightning__Tab</target>" not in updated:
+        if "</targets>" in updated:
+            updated = updated.replace(
+                "</targets>",
+                "        <target>lightning__Tab</target>\n    </targets>",
+                1,
+            )
+        elif "</LightningComponentBundle>" in updated:
+            targets_block = (
+                "    <targets>\n"
+                "        <target>lightning__AppPage</target>\n"
+                "        <target>lightning__HomePage</target>\n"
+                "        <target>lightning__RecordPage</target>\n"
+                "        <target>lightning__Tab</target>\n"
+                "    </targets>\n"
+            )
+            updated = updated.replace(
+                "</LightningComponentBundle>",
+                f"{targets_block}</LightningComponentBundle>",
+                1,
+            )
+    return updated
 
 
 def materialize_sfdx_project(sample_dir: Path, bundle: Dict[str, Any], post_info: Dict[str, Any]) -> List[str]:
@@ -397,11 +430,7 @@ def materialize_sfdx_project(sample_dir: Path, bundle: Dict[str, Any], post_info
                 if meta_rel not in file_map:
                     extra_files[meta_rel] = default_lwc_meta_xml(comp_name, post_info["title"])
                 else:
-                    file_map[meta_rel] = re.sub(
-                        r"<isExposed>\s*false\s*</isExposed>",
-                        "<isExposed>true</isExposed>",
-                        file_map[meta_rel],
-                    )
+                    file_map[meta_rel] = ensure_lwc_meta_targets(file_map[meta_rel])
         elif "/aura/" in rel and rel.endswith(".cmp"):
             if f"{rel}-meta.xml" not in file_map:
                 extra_files[f"{rel}-meta.xml"] = default_aura_meta_xml(post_info["title"])
