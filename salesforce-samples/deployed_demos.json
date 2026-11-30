@@ -1,0 +1,31 @@
+{
+  "demos": {
+    "_posts/2026-11-30-bring-salesforce-developer-docs-into-your-ai-tools.md": {
+      "title": "Salesforce 개발자 문서의 AI 혁신: llms.txt와 마크다운으로 AI 코딩 효율 극대화하기",
+      "slug": "bring-salesforce-developer-docs-into-your-ai-tools",
+      "demo_title": "Salesforce AI 개발자 문서(llms.txt & Markdown) 컨텍스트 생성기",
+      "demo_type": "LWC + Apex Controller",
+      "sample_dir": "salesforce-samples/bring-salesforce-developer-docs-into-your-ai-tools",
+      "target_org": "AgentForce My",
+      "components": [
+        {
+          "type": "ApexClass",
+          "name": "BlogBringDeveloDocsCtrl",
+          "file": "classes/BlogBringDeveloDocsCtrl.cls"
+        },
+        {
+          "type": "ApexClass",
+          "name": "BlogBringDeveloDocsTest",
+          "file": "classes/BlogBringDeveloDocsTest.cls"
+        },
+        {
+          "type": "LightningComponentBundle",
+          "name": "blogBringDeveloDocsDemo",
+          "file": "lwc/blogBringDeveloDocsDemo"
+        }
+      ],
+      "status": "deployed",
+      "deployed_at": "2026-11-30 15:44:11 +0900"
+    }
+  }
+}

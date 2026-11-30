@@ -1,0 +1,5 @@
+.font-monospace {
+    font-family: monospace;
+    font-size: 0.9rem;
+    word-break: break-all;
+}
