@@ -9,3 +9,24 @@
 ';
 
 /* append your custom style below */
+
+/* Fix Korean CJK text clipping inside Mermaid SVG diagrams */
+.mermaid {
+  svg {
+    max-width: 100%;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  foreignObject {
+    overflow: visible !important;
+  }
+
+  .nodeLabel,
+  .edgeLabel,
+  .label {
+    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif !important;
+    font-size: 13.5px !important;
+    line-height: 1.45 !important;
+  }
+}
