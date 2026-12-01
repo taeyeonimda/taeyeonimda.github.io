@@ -33,6 +33,13 @@
       "status": "skipped",
       "reason": "포스트 본문에 Salesforce 실습 코드(LWC, Aura, Apex)가 없으며, Java Spring 및 MyBatis, JPA/QueryDSL 관련 기술 개념 및 스니펫만 포함되어 있으므로 배포 대상에서 제외합니다.",
       "checked_at": "2026-12-01 17:41:52 +0900"
+    },
+    "_posts/2026-12-01-unreal-engine-3-vs-4-vs-5-lost-ark-migration-guide.md": {
+      "title": "언리얼 엔진 3 vs 4 vs 5 완벽 비교: UE3에서 4·5로 못 넘어가는 이유와 로스트아크의 극한 개조",
+      "slug": "unreal-engine-3-vs-4-vs-5-lost-ark-migration-guide",
+      "status": "skipped",
+      "reason": "본 포스트는 언리얼 엔진(UE3, UE4, UE5)의 역사와 아키텍처 비교, 그리고 로스트아크 등의 사례를 다룬 IT 및 게임 엔진 분석 글로서, Salesforce Org에 배포할 LWC, Aura, Apex 등의 실제 Salesforce 구현 코드가 포함되어 있지 않습니다.",
+      "checked_at": "2026-12-01 18:07:06 +0900"
     }
   }
 }
