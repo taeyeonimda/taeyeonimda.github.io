@@ -26,6 +26,13 @@
       ],
       "status": "deployed",
       "deployed_at": "2026-11-30 15:44:11 +0900"
+    },
+    "_posts/2026-12-01-java-spring-mybatis-vs-jpa-querydsl-enterprise-reality.md": {
+      "title": "한국 현업 Java 백엔드의 현실과 기술 계보: MyBatis, JPA·QueryDSL, 그리고 전자정부프레임워크",
+      "slug": "java-spring-mybatis-vs-jpa-querydsl-enterprise-reality",
+      "status": "skipped",
+      "reason": "포스트 본문에 Salesforce 실습 코드(LWC, Aura, Apex)가 없으며, Java Spring 및 MyBatis, JPA/QueryDSL 관련 기술 개념 및 스니펫만 포함되어 있으므로 배포 대상에서 제외합니다.",
+      "checked_at": "2026-12-01 17:41:52 +0900"
     }
   }
 }
