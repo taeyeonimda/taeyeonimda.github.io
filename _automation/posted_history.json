@@ -1,7 +1,8 @@
 {
-  "last_track": "b",
+  "last_track": "a",
   "posted_urls": [
-    "https://developer.salesforce.com/blogs/2026/11/bring-salesforce-developer-docs-into-your-ai-tools"
+    "https://developer.salesforce.com/blogs/2026/11/bring-salesforce-developer-docs-into-your-ai-tools",
+    "https://developer.salesforce.com/blogs/2026/12/code-extensions-call-generative-models-from-scripts-and-functions"
   ],
   "history": [
     {
@@ -34,6 +35,14 @@
       "title": "Salesforce LWC 최신 패러다임: GraphQL Wire Adapter와 반응형 아키텍처 실무 구축 - Special Deep Dive #1",
       "file": "_posts/2026-11-30-lwc-2026-lwc.md",
       "source_url": null,
+      "curriculum_id": null
+    },
+    {
+      "date": "2026-12-04 08:48:48 +0900",
+      "track": "Track A (최신 아티클 큐레이션 - Salesforce Developers Blog)",
+      "title": "Salesforce Data 360 코드 확장에서 생성형 AI 모델 호출하기 (Python & LLM Gateway)",
+      "file": "_posts/2026-12-04-code-extensions-call-generative-models-from-scripts-and.md",
+      "source_url": "https://developer.salesforce.com/blogs/2026/12/code-extensions-call-generative-models-from-scripts-and-functions",
       "curriculum_id": null
     }
   ]
