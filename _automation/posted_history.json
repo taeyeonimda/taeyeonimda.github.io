@@ -1,7 +1,8 @@
 {
-  "last_track": "b",
+  "last_track": "a",
   "posted_urls": [
-    "https://developer.salesforce.com/blogs/2026/11/bring-salesforce-developer-docs-into-your-ai-tools"
+    "https://developer.salesforce.com/blogs/2026/11/bring-salesforce-developer-docs-into-your-ai-tools",
+    "https://developer.salesforce.com/blogs/2026/11/headless-development-with-metadata-visualizer-and-live-preview"
   ],
   "history": [
     {
@@ -34,6 +35,14 @@
       "title": "Salesforce LWC 최신 패러다임: GraphQL Wire Adapter와 반응형 아키텍처 실무 구축 - Special Deep Dive #1",
       "file": "_posts/2026-11-30-lwc-2026-lwc.md",
       "source_url": null,
+      "curriculum_id": null
+    },
+    {
+      "date": "2026-12-03 05:08:31 +0900",
+      "track": "Track A (최신 아티클 큐레이션 - Salesforce Developers Blog)",
+      "title": "Salesforce 헤드리스 개발 혁신: 메타데이터 시각화와 실시간 프리뷰 활용법",
+      "file": "_posts/2026-12-03-headless-development-with-metadata-visualizer-and-live-preview.md",
+      "source_url": "https://developer.salesforce.com/blogs/2026/11/headless-development-with-metadata-visualizer-and-live-preview",
       "curriculum_id": null
     }
   ]
