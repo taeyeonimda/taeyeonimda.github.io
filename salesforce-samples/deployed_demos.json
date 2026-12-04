@@ -40,6 +40,13 @@
       "status": "skipped",
       "reason": "본 포스트는 언리얼 엔진(UE3, UE4, UE5)의 역사와 아키텍처 비교, 그리고 로스트아크 등의 사례를 다룬 IT 및 게임 엔진 분석 글로서, Salesforce Org에 배포할 LWC, Aura, Apex 등의 실제 Salesforce 구현 코드가 포함되어 있지 않습니다.",
       "checked_at": "2026-12-01 18:07:06 +0900"
+    },
+    "_posts/2026-12-03-headless-development-with-metadata-visualizer-and-live-preview.md": {
+      "title": "Salesforce 헤드리스 개발 혁신: 메타데이터 시각화와 실시간 프리뷰 활용법",
+      "slug": "headless-development-with-metadata-visualizer-and-live-preview",
+      "status": "skipped",
+      "reason": "본 포스트는 헤드리스 개발 환경, 메타데이터 시각화 도구, VS Code 확장 기능 활용법 및 아키텍처를 설명하는 기술 블로그 글로서, 실제 배포 가능한 LWC, Aura, Apex 구현 코드가 포함되어 있지 않아 배포를 진행하지 않습니다.",
+      "checked_at": "2026-12-04 10:37:53 +0900"
     }
   }
 }
