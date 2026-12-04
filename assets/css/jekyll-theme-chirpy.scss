@@ -30,3 +30,208 @@
     line-height: 1.45 !important;
   }
 }
+
+/* Shared Web Tools UI styles */
+.tools-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin-top: 1.25rem;
+}
+
+.tools-list-item {
+  display: block;
+  padding: 1.15rem 1.3rem;
+  border-radius: 10px;
+  border: 1px solid var(--main-border-color, rgba(128, 128, 128, 0.25));
+  background: var(--card-bg, rgba(128, 128, 128, 0.05));
+  text-decoration: none !important;
+  color: inherit !important;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    border-color: var(--link-color, #4dabf7);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  }
+}
+
+.tools-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.45rem;
+}
+
+.tools-list-title {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--heading-color, inherit);
+}
+
+.tools-list-arrow {
+  font-size: 0.9rem;
+  opacity: 0.6;
+}
+
+.tools-list-desc {
+  margin: 0 0 0.65rem;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  opacity: 0.85;
+}
+
+.tools-list-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.tools-tag-badge {
+  font-size: 0.76rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--main-border-color, rgba(128, 128, 128, 0.3));
+  opacity: 0.85;
+}
+
+.tool-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.88rem;
+  margin-bottom: 0.75rem;
+  text-decoration: none !important;
+  opacity: 0.85;
+
+  &:hover {
+    opacity: 1;
+  }
+}
+
+.tool-card {
+  background: var(--card-bg, rgba(128, 128, 128, 0.06));
+  border: 1px solid var(--main-border-color, rgba(128, 128, 128, 0.25));
+  border-radius: 10px;
+  padding: 1.25rem;
+  margin-top: 1rem;
+  margin-bottom: 2rem;
+}
+
+.tool-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.tool-char-count {
+  font-size: 0.82rem;
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+.tool-textarea {
+  width: 100%;
+  min-height: 160px;
+  padding: 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--main-border-color, rgba(128, 128, 128, 0.35));
+  background: var(--main-bg, transparent);
+  color: var(--text-color, inherit);
+  font-family: inherit;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  resize: vertical;
+
+  &:focus {
+    outline: none;
+    border-color: var(--link-color, #4dabf7);
+  }
+}
+
+.tool-textarea-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.88rem;
+}
+
+.tool-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  margin: 1rem 0;
+}
+
+.tool-btn {
+  padding: 0.45rem 1rem;
+  border-radius: 6px;
+  border: 1px solid var(--main-border-color, rgba(128, 128, 128, 0.35));
+  background: var(--button-bg, transparent);
+  color: var(--text-color, inherit);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+
+  &:hover {
+    opacity: 0.85;
+  }
+}
+
+.tool-btn-primary {
+  background: #2b6cb0;
+  border-color: #2b6cb0;
+  color: #ffffff;
+}
+
+.tool-checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.88rem;
+  margin-left: auto;
+  cursor: pointer;
+  user-select: none;
+}
+
+.tool-toast {
+  font-size: 0.85rem;
+  color: #38a169;
+  font-weight: 600;
+  margin-left: 0.4rem;
+  display: none;
+}
+
+.tool-options-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  align-items: center;
+  padding: 0.65rem 0.85rem;
+  margin-bottom: 0.9rem;
+  border-radius: 8px;
+  background: var(--main-bg, rgba(128, 128, 128, 0.05));
+  border: 1px solid var(--main-border-color, rgba(128, 128, 128, 0.2));
+  font-size: 0.86rem;
+}
+
+.tool-option-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.tool-select {
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--main-border-color, rgba(128, 128, 128, 0.35));
+  background: var(--card-bg, transparent);
+  color: var(--text-color, inherit);
+  font-size: 0.85rem;
+}
