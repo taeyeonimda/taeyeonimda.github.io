@@ -70,7 +70,9 @@
       "Standard/Custom Index 활용 조건 및 부정 연산자(!=, NOT LIKE), NULL 비교가 인덱스를 타지 않는 문제 해결법",
       "SOQL For Loop을 활용한 Heap Size 초과 방지 패턴"
     ],
-    "completed": false
+    "completed": true,
+    "completed_at": "2026-12-05 15:02:35 +0900",
+    "post_file": "_posts/2026-12-05-salesforce-soql-query-optimization-skinny-table-indexing.md"
   },
   {
     "id": "sf-lwc-01",
