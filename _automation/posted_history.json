@@ -1,5 +1,5 @@
 {
-  "last_track": "a",
+  "last_track": "b",
   "posted_urls": [
     "https://developer.salesforce.com/blogs/2026/11/bring-salesforce-developer-docs-into-your-ai-tools",
     "https://developer.salesforce.com/blogs/2026/11/headless-development-with-metadata-visualizer-and-live-preview"
@@ -44,6 +44,14 @@
       "file": "_posts/2026-12-03-headless-development-with-metadata-visualizer-and-live-preview.md",
       "source_url": "https://developer.salesforce.com/blogs/2026/11/headless-development-with-metadata-visualizer-and-live-preview",
       "curriculum_id": null
+    },
+    {
+      "date": "2026-12-06 14:51:23 +0900",
+      "track": "Track B (커리큘럼 시리즈 - Salesforce Apex 엔터프라이즈 아키텍처 #3)",
+      "title": "대용량 데이터(LDV) 환경에서의 SOQL 쿼리 성능 최적화와 Query Plan 분석 실무 - Salesforce Apex 엔터프라이즈 아키텍처 #3",
+      "file": "_posts/2026-12-06-salesforce-soql-query-optimization-skinny-table-indexing.md",
+      "source_url": null,
+      "curriculum_id": "sf-apex-03"
     }
   ]
 }
