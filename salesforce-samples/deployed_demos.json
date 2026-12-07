@@ -47,6 +47,28 @@
       "status": "skipped",
       "reason": "본 포스트는 헤드리스 개발 환경, 메타데이터 시각화 도구, VS Code 확장 기능 활용법 및 아키텍처를 설명하는 기술 블로그 글로서, 실제 배포 가능한 LWC, Aura, Apex 구현 코드가 포함되어 있지 않아 배포를 진행하지 않습니다.",
       "checked_at": "2026-12-04 10:37:53 +0900"
+    },
+    "_posts/2026-12-06-salesforce-soql-query-optimization-skinny-table-indexing.md": {
+      "title": "대용량 데이터(LDV) 환경에서의 SOQL 쿼리 성능 최적화와 Query Plan 분석 실무 - Salesforce Apex 엔터프라이즈 아키텍처 #3",
+      "slug": "salesforce-soql-query-optimization-skinny-table-indexing",
+      "demo_title": "대용량 데이터(LDV) 환경 SOQL 청크 최적화 실습 (GoodOrderProcessor)",
+      "demo_type": "Apex Classes + Test",
+      "sample_dir": "salesforce-samples/salesforce-soql-query-optimization-skinny-table-indexing",
+      "target_org": "AgentForce My",
+      "components": [
+        {
+          "type": "ApexClass",
+          "name": "GoodOrderProcessor",
+          "file": "classes/GoodOrderProcessor.cls"
+        },
+        {
+          "type": "ApexClass",
+          "name": "GoodOrderProcessorTest",
+          "file": "classes/GoodOrderProcessorTest.cls"
+        }
+      ],
+      "status": "deployed",
+      "deployed_at": "2026-12-07 09:56:34 +0900"
     }
   }
 }
