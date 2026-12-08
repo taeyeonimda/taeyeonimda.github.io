@@ -1,8 +1,9 @@
 {
-  "last_track": "b",
+  "last_track": "a",
   "posted_urls": [
     "https://developer.salesforce.com/blogs/2026/11/bring-salesforce-developer-docs-into-your-ai-tools",
-    "https://developer.salesforce.com/blogs/2026/11/headless-development-with-metadata-visualizer-and-live-preview"
+    "https://developer.salesforce.com/blogs/2026/11/headless-development-with-metadata-visualizer-and-live-preview",
+    "https://developer.salesforce.com/blogs/2026/12/code-extensions-call-generative-models-from-scripts-and-functions"
   ],
   "history": [
     {
@@ -52,6 +53,14 @@
       "file": "_posts/2026-12-06-salesforce-soql-query-optimization-skinny-table-indexing.md",
       "source_url": null,
       "curriculum_id": "sf-apex-03"
+    },
+    {
+      "date": "2026-12-08 18:51:49 +0900",
+      "track": "Track A (최신 아티클 큐레이션 - Salesforce Developers Blog)",
+      "title": "Salesforce Data 360 Code Extension: Python과 LLM Gateway 결합을 통한 대용량 데이터 전처리 및 분석 자동화",
+      "file": "_posts/2026-12-08-code-extensions-call-generative-models-from-scripts-and.md",
+      "source_url": "https://developer.salesforce.com/blogs/2026/12/code-extensions-call-generative-models-from-scripts-and-functions",
+      "curriculum_id": null
     }
   ]
 }
