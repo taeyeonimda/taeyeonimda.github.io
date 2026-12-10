@@ -1,5 +1,5 @@
 {
-  "last_track": "a",
+  "last_track": "b",
   "posted_urls": [
     "https://developer.salesforce.com/blogs/2026/11/bring-salesforce-developer-docs-into-your-ai-tools",
     "https://developer.salesforce.com/blogs/2026/11/headless-development-with-metadata-visualizer-and-live-preview"
@@ -58,6 +58,14 @@
       "track": "Custom Topic (사용자 지정 주제)",
       "title": "Salesforce 리포트 & 대시보드 실무 가이드 (1편) - 커스텀 리포트 타입, 조인 리포트, 크로스 필터와 한계점 완벽 분석",
       "file": "_posts/2026-12-07-salesforce-report-1.md",
+      "source_url": null,
+      "curriculum_id": null
+    },
+    {
+      "date": "2026-12-10 14:11:00 +0900",
+      "track": "Custom Topic (사용자 지정 주제)",
+      "title": "User Access Policies 심층 분석과 알아두면 유용한 Sales/Service Cloud 핵심 기능 3선",
+      "file": "_posts/2026-12-10-user-access-policies-salescloud-servicecloud.md",
       "source_url": null,
       "curriculum_id": null
     }
