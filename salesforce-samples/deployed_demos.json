@@ -69,6 +69,13 @@
       ],
       "status": "deployed",
       "deployed_at": "2026-12-07 09:56:34 +0900"
+    },
+    "_posts/2026-12-07-salesforce-report-1.md": {
+      "title": "Salesforce 리포트 & 대시보드 실무 가이드 (1편) - 커스텀 리포트 타입, 조인 리포트, 크로스 필터와 한계점 완벽 분석",
+      "slug": "salesforce-report-1",
+      "status": "skipped",
+      "reason": "본문은 Salesforce 커스텀 리포트 타입(CRT), 크로스 필터, 조인 리포트 및 대시보드 거버너 리밋에 대한 아키텍처 분석과 실무 설계 가이드를 다룬 글이며, 배포 가능한 LWC, Aura, Apex 구현 코드가 포함되어 있지 않습니다.",
+      "checked_at": "2026-12-10 11:33:11 +0900"
     }
   }
 }
