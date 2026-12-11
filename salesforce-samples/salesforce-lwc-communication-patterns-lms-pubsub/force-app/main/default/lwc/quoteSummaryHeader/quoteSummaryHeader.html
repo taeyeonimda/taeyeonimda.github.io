@@ -1,0 +1,14 @@
+<template>
+    <lightning-card title="Quote Summary Header (LMS Subscriber)" icon-name="standard:opportunity">
+        <div class="slds-var-p-around_medium">
+            <template lwc:if={lastMessage}>
+                <p class="slds-text-color_success"><strong>최근 수신 메시지:</strong></p>
+                <p>Quote ID: {lastMessage.quoteId}</p>
+                <p>Action Type: {lastMessage.actionType}</p>
+            </template>
+            <template lwc:else>
+                <p class="slds-text-color_weak">메시지를 기다리는 중입니다...</p>
+            </template>
+        </div>
+    </lightning-card>
+</template>

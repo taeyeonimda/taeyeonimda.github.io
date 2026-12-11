@@ -98,6 +98,48 @@
       ],
       "status": "deployed",
       "deployed_at": "2026-12-11 15:06:41 +0900"
+    },
+    "_posts/2026-12-10-salesforce-lwc-communication-patterns-lms-pubsub.md": {
+      "title": "LWC 컴포넌트 통신 아키텍처 총정리: Parent-Child, CustomEvent부터 LMS까지",
+      "slug": "salesforce-lwc-communication-patterns-lms-pubsub",
+      "demo_title": "LWC 컴포넌트 통신 아키텍처 (Parent-Child, CustomEvent, LMS)",
+      "demo_type": "LWC + Lightning Message Channel",
+      "sample_dir": "salesforce-samples/salesforce-lwc-communication-patterns-lms-pubsub",
+      "target_org": "AgentForce My",
+      "components": [
+        {
+          "type": "LightningMessageChannel",
+          "name": "QuoteMessageChannel",
+          "file": "messageChannels/QuoteMessageChannel.messageChannel"
+        },
+        {
+          "type": "LightningComponentBundle",
+          "name": "childComponent",
+          "file": "lwc/childComponent"
+        },
+        {
+          "type": "LightningComponentBundle",
+          "name": "childLineItem",
+          "file": "lwc/childLineItem"
+        },
+        {
+          "type": "LightningComponentBundle",
+          "name": "parentContainer",
+          "file": "lwc/parentContainer"
+        },
+        {
+          "type": "LightningComponentBundle",
+          "name": "quoteEditor",
+          "file": "lwc/quoteEditor"
+        },
+        {
+          "type": "LightningComponentBundle",
+          "name": "quoteSummaryHeader",
+          "file": "lwc/quoteSummaryHeader"
+        }
+      ],
+      "status": "deployed",
+      "deployed_at": "2026-12-11 15:12:28 +0900"
     }
   }
 }

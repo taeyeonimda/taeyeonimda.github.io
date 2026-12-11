@@ -1,0 +1,8 @@
+<template>
+    <lightning-card title="Parent Container (CustomEvent Listener)" icon-name="custom:custom14">
+        <div class="slds-var-p-around_medium">
+            <p class="slds-var-m-bottom_small"><strong>부모 컴포넌트 수신 상태:</strong> {removedItemIdMessage}</p>
+            <c-child-line-item onitemremove={handleItemRemove}></c-child-line-item>
+        </div>
+    </lightning-card>
+</template>

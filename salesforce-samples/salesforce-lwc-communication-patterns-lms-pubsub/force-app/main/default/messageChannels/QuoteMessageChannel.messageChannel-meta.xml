@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningMessageChannel xmlns="http://soap.sforce.com/2006/04/metadata">
+    <masterLabel>QuoteMessageChannel</masterLabel>
+    <isExposed>true</isExposed>
+    <description>견적서 상태 및 금액 변경 전파용 메시지 채널</description>
+    <lightningMessageFields>
+        <fieldName>quoteId</fieldName>
+        <description>변경 데이터의 Record ID</description>
+    </lightningMessageFields>
+    <lightningMessageFields>
+        <fieldName>actionType</fieldName>
+        <description>행위 타입 (REFRESH, CALCULATE)</description>
+    </lightningMessageFields>
+</LightningMessageChannel>

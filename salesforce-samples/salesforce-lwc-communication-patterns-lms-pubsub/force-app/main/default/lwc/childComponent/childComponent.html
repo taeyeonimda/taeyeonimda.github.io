@@ -1,0 +1,6 @@
+<template>
+    <div class="slds-box slds-var-m-around_small">
+        <p><strong>로컬 상태 Status:</strong> {localRecord.Status}</p>
+        <lightning-input label="Status 변경" value={localRecord.Status} onchange={handleStatusChange}></lightning-input>
+    </div>
+</template>
