@@ -1,0 +1,327 @@
+<!doctype html><html lang="ko-KR" ><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7f7f7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1b1b1e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="viewport" content="width=device-width, user-scalable=no initial-scale=1, shrink-to-fit=no, viewport-fit=cover" ><meta name="generator" content="Jekyll v4.4.1" /><meta property="og:title" content="LWC 컴포넌트 통신 아키텍처 총정리: Parent-Child, CustomEvent부터 LMS까지" /><meta property="og:locale" content="ko_KR" /><meta name="description" content="LWC 개발 시 자주 겪는 컴포넌트 간 데이터 전달 문제, CustomEvent 버블링 범위 설정, LMS 메모리 누수 방지 기법을 실무 코드 위주로 명쾌하게 정리합니다." /><meta name="twitter:description" property="og:description" content="LWC 개발 시 자주 겪는 컴포넌트 간 데이터 전달 문제, CustomEvent 버블링 범위 설정, LMS 메모리 누수 방지 기법을 실무 코드 위주로 명쾌하게 정리합니다." /><link rel="canonical" href="https://taeyeonimda.github.io/pr-preview/pr-9/posts/salesforce-lwc-communication-patterns-lms-pubsub/" /><meta property="og:url" content="https://taeyeonimda.github.io/pr-preview/pr-9/posts/salesforce-lwc-communication-patterns-lms-pubsub/" /><meta property="og:site_name" content="Pragmatic Dev Note" /><meta property="og:type" content="article" /><meta property="article:published_time" content="2026-12-10T22:02:25+09:00" /><meta property="article:modified_time" content="2026-12-10T22:02:25+09:00" /><meta name="twitter:card" content="summary" /><meta name="twitter:title" content="LWC 컴포넌트 통신 아키텍처 총정리: Parent-Child, CustomEvent부터 LMS까지" /><meta name="twitter:site" content="@" /> <script type="application/ld+json"> {"@context":"https://schema.org","@type":"BlogPosting","dateModified":"2026-12-10T22:02:25+09:00","datePublished":"2026-12-10T22:02:25+09:00","description":"LWC 개발 시 자주 겪는 컴포넌트 간 데이터 전달 문제, CustomEvent 버블링 범위 설정, LMS 메모리 누수 방지 기법을 실무 코드 위주로 명쾌하게 정리합니다.","headline":"LWC 컴포넌트 통신 아키텍처 총정리: Parent-Child, CustomEvent부터 LMS까지","mainEntityOfPage":{"@type":"WebPage","@id":"https://taeyeonimda.github.io/pr-preview/pr-9/posts/salesforce-lwc-communication-patterns-lms-pubsub/"},"url":"https://taeyeonimda.github.io/pr-preview/pr-9/posts/salesforce-lwc-communication-patterns-lms-pubsub/"}</script><title>LWC 컴포넌트 통신 아키텍처 총정리: Parent-Child, CustomEvent부터 LMS까지 | Pragmatic Dev Note</title><link rel="icon" type="image/png" href="/pr-preview/pr-9/assets/img/favicons/favicon-96x96.png" sizes="96x96"><link rel="icon" type="image/svg+xml" href="/pr-preview/pr-9/assets/img/favicons/favicon.svg"><link rel="shortcut icon" href="/pr-preview/pr-9/assets/img/favicons/favicon.ico"><link rel="apple-touch-icon" sizes="180x180" href="/pr-preview/pr-9/assets/img/favicons/apple-touch-icon.png"><link rel="preconnect" href="https://fonts.googleapis.com" ><link rel="dns-prefetch" href="https://fonts.googleapis.com" ><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="dns-prefetch" href="https://fonts.gstatic.com" ><link rel="preconnect" href="https://cdn.jsdelivr.net" ><link rel="dns-prefetch" href="https://cdn.jsdelivr.net" ><link rel="stylesheet" href="/pr-preview/pr-9/assets/css/jekyll-theme-chirpy.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400&family=Source+Sans+Pro:wght@400;600;700;900&display=swap"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.1.0/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tocbot@4.36.4/dist/tocbot.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/loading-attribute-polyfill@2.1.1/dist/loading-attribute-polyfill.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox@3.3.0/dist/css/glightbox.min.css"> <script src="/pr-preview/pr-9/assets/js/dist/theme.min.js"></script> <script defer src="https://cdn.jsdelivr.net/combine/npm/simple-jekyll-search@1.10.0/dest/simple-jekyll-search.min.js,npm/loading-attribute-polyfill@2.1.1/dist/loading-attribute-polyfill.umd.min.js,npm/glightbox@3.3.0/dist/js/glightbox.min.js,npm/clipboard@2.0.11/dist/clipboard.min.js,npm/dayjs@1.11.18/dayjs.min.js,npm/dayjs@1.11.18/locale/ko.js,npm/dayjs@1.11.18/plugin/relativeTime.js,npm/dayjs@1.11.18/plugin/localizedFormat.js,npm/tocbot@4.36.4/dist/tocbot.min.js,npm/mermaid@11.12.0/dist/mermaid.min.js"></script> <script defer src="/pr-preview/pr-9/assets/js/dist/post.min.js"></script> <script defer src="https://www.googletagmanager.com/gtag/js?id=G-5PPZY9MKN4"></script> <script> document.addEventListener('DOMContentLoaded', () => { window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag('js', new Date()); gtag('config', 'G-5PPZY9MKN4'); }); </script><body><aside aria-label="Sidebar" id="sidebar" class="d-flex flex-column align-items-end"><header class="profile-wrapper"> <a href="/pr-preview/pr-9/" id="avatar" class="rounded-circle"></a> <a class="site-title d-block" href="/pr-preview/pr-9/">Pragmatic Dev Note</a><p class="site-subtitle fst-italic mb-0">Salesforce & IT Engineering Insights</p></header><nav class="flex-column flex-grow-1 w-100 ps-0"><ul class="nav"><li class="nav-item"> <a href="/pr-preview/pr-9/" class="nav-link"> <i class="fa-fw fas fa-home"></i> <span>홈</span> </a><li class="nav-item"> <a href="/pr-preview/pr-9/categories/" class="nav-link"> <i class="fa-fw fas fa-stream"></i> <span>카테고리</span> </a><li class="nav-item"> <a href="/pr-preview/pr-9/tags/" class="nav-link"> <i class="fa-fw fas fa-tags"></i> <span>태그</span> </a><li class="nav-item"> <a href="/pr-preview/pr-9/archives/" class="nav-link"> <i class="fa-fw fas fa-archive"></i> <span>아카이브</span> </a><li class="nav-item"> <a href="/pr-preview/pr-9/tools/" class="nav-link"> <i class="fa-fw fas fa-wrench"></i> <span>TOOLS</span> </a><li class="nav-item"> <a href="/pr-preview/pr-9/about/" class="nav-link"> <i class="fa-fw fas fa-info-circle"></i> <span>정보</span> </a></ul></nav><div class="sidebar-bottom d-flex flex-wrap align-items-center w-100"> <button type="button" class="btn btn-link nav-link" aria-label="Switch Mode" id="mode-toggle"> <i class="fas fa-adjust"></i> </button> <span class="icon-border"></span> <a href="https://github.com/taeyeonimda" aria-label="github" target="_blank" rel="noopener noreferrer" > <i class="fab fa-github"></i> </a> <a href="/pr-preview/pr-9/feed.xml" aria-label="rss" > <i class="fas fa-rss"></i> </a></div></aside><div id="main-wrapper" class="d-flex justify-content-center"><div class="container d-flex flex-column px-xxl-5"><header id="topbar-wrapper" class="flex-shrink-0" aria-label="Top Bar"><div id="topbar" class="d-flex align-items-center justify-content-between px-lg-3 h-100" ><nav id="breadcrumb" aria-label="Breadcrumb"> <span> <a href="/pr-preview/pr-9/">홈</a> </span> <span>LWC 컴포넌트 통신 아키텍처 총정리: Parent-Child, CustomEvent부터 LMS까지</span></nav><button type="button" id="sidebar-trigger" class="btn btn-link" aria-label="Sidebar"> <i class="fas fa-bars fa-fw"></i> </button><div id="topbar-title"> 포스트</div><button type="button" id="search-trigger" class="btn btn-link" aria-label="Search"> <i class="fas fa-search fa-fw"></i> </button> <search id="search" class="align-items-center ms-3 ms-lg-0"> <i class="fas fa-search fa-fw"></i> <input class="form-control" id="search-input" type="search" aria-label="search" autocomplete="off" placeholder="검색..." > </search> <button type="button" class="btn btn-link text-decoration-none" id="search-cancel">취소</button></div></header><div class="row flex-grow-1"><main aria-label="Main Content" class="col-12 col-lg-11 col-xl-9 px-md-4"><article class="px-1" data-toc="true"><header><h1 data-toc-skip>LWC 컴포넌트 통신 아키텍처 총정리: Parent-Child, CustomEvent부터 LMS까지</h1><p class="post-desc fw-light mb-4">LWC 개발 시 자주 겪는 컴포넌트 간 데이터 전달 문제, CustomEvent 버블링 범위 설정, LMS 메모리 누수 방지 기법을 실무 코드 위주로 명쾌하게 정리합니다.</p><div class="post-meta text-muted"> <span> 게시 <time data-ts="1796907745" data-df="YYYY/MM/DD" data-bs-toggle="tooltip" data-bs-placement="bottom" > 2026/12/10 </time> </span><div class="d-flex justify-content-between"> <span> By <em> <a href="https://github.com/taeyeonimda">Pragmatic Dev</a> </em> </span><div> <span class="readtime" data-bs-toggle="tooltip" data-bs-placement="bottom" title="2532 단어" > <em>14 분</em>읽는 시간</span></div></div></div></header><div id="toc-bar" class="d-flex align-items-center justify-content-between invisible"> <span class="label text-truncate">LWC 컴포넌트 통신 아키텍처 총정리: Parent-Child, CustomEvent부터 LMS까지</span> <button type="button" class="toc-trigger btn me-1"> <i class="fa-solid fa-list-ul fa-fw"></i> </button></div><button id="toc-solo-trigger" type="button" class="toc-trigger btn btn-outline-secondary btn-sm"> <span class="label ps-2 pe-1">바로가기</span> <i class="fa-solid fa-angle-right fa-fw"></i> </button> <dialog id="toc-popup" class="p-0"><div class="header d-flex flex-row align-items-center justify-content-between"><div class="label text-truncate py-2 ms-4">LWC 컴포넌트 통신 아키텍처 총정리: Parent-Child, CustomEvent부터 LMS까지</div><button id="toc-popup-close" type="button" class="btn mx-1 my-1 opacity-75"> <i class="fas fa-close"></i> </button></div><div id="toc-popup-content" class="px-4 py-3 pb-4"></div></dialog><div class="content"><p>복잡한 B2B CRM 화면을 LWC(Lightning Web Components)로 개발하다 보면 컴포넌트 간 상태 동기화 문제가 자주 발생합니다. 견적(Quote) 상세 페이지에서 하위 품목(Line Item) 컴포넌트의 가격이 변경되었을 때, 멀리 떨어진 헤더 요약 컴포넌트나 유틸리티 바의 할산 계산기가 즉시 업데이트되지 않거나, 불필요한 전체 재렌더링으로 화면 렌더링 지연이 발생하는 상황이 대표적입니다.</p><p>이러한 문제를 해결하기 위해서는 컴포넌트의 관계와 배치 위치에 맞는 올바른 <strong>통신 아키텍처(Communication Architecture)</strong>를 선택해야 합니다.</p><h2 id="컴포넌트-통신-방식-선택-기준"><span class="me-2">컴포넌트 통신 방식 선택 기준</span><a href="#컴포넌트-통신-방식-선택-기준" class="anchor text-muted"><i class="fas fa-hashtag"></i></a></h2><p>LWC에서는 컴포넌트 간 물리적/논리적 위치 관계에 따라 적용할 수 있는 데이터 전달 방식이 명확히 구분됩니다. 무조건적인 메시지 채널 남용이나 깊은 세대 간 데이터 전달(Prop Drilling)은 유지보수성을 저해합니다.</p><pre><code class="language-mermaid">flowchart TD
+    Start["컴포넌트 간 통신 필요"] --&gt; CheckRelation{"두 컴포넌트가 계층 구조인가?"}
+    
+    CheckRelation -- "YES" --&gt; ParentChild{"통신 방향이 어떻게 되는가?"}
+    ParentChild -- "부모 -&gt; 자식" --&gt; ApiProp["@api Property 및 Method 활용"]
+    ParentChild -- "자식 -&gt; 부모" --&gt; CustomEvt["CustomEvent 발동 (Dispatch)"]
+    
+    CheckRelation -- "NO (형제/독립 컴포넌트)" --&gt; CheckDOM{"같은 DOM / Flexipage에 존재하는가?"}
+    CheckDOM -- "독립된 DOM 트리 또는 유틸리티 바" --&gt; LMS["Lightning Message Service (LMS)"]
+    CheckDOM -- "동일 템플릿 내 단순 sibling" --&gt; ParentMediation["부모 컴포넌트 중계 (State Lifting)"]
+</code></pre><hr /><h2 id="1-부모--자식-통신-api-프로퍼티와-불변성immutability"><span class="me-2">1. 부모 → 자식 통신: <code class="language-plaintext highlighter-rouge">@api</code> 프로퍼티와 불변성(Immutability)</span><a href="#1-부모--자식-통신-api-프로퍼티와-불변성immutability" class="anchor text-muted"><i class="fas fa-hashtag"></i></a></h2><p>부모 컴포넌트에서 자식 컴포넌트로 데이터를 전달할 때는 <code class="language-plaintext highlighter-rouge">@api</code> 데코레이터를 사용합니다. LWC의 단방향 데이터 흐름(Unidirectional Data Flow) 원칙에 따라 자식 컴포넌트로 전달된 <code class="language-plaintext highlighter-rouge">@api</code> 프로퍼티는 <strong>읽기 전용(Read-only)</strong> 상태가 됩니다.</p><blockquote class="prompt-warning"><p>자식 컴포넌트 내부에서 부모로부터 전달받은 <code class="language-plaintext highlighter-rouge">@api</code> 객체나 배열의 속성을 직접 수정하려고 하면 <code class="language-plaintext highlighter-rouge">Set property of read-only object</code> 런타임 에러가 발생하거나 반응형(Reactivity) 추적이 파괴됩니다.</p></blockquote><h3 id="안티-패턴-vs-베스트-프랙티스"><span class="me-2">안티 패턴 vs 베스트 프랙티스</span><a href="#안티-패턴-vs-베스트-프랙티스" class="anchor text-muted"><i class="fas fa-hashtag"></i></a></h3><h4 id="-bad-자식-컴포넌트에서-api-바인딩-객체-직접-변경"><span class="me-2">❌ BAD: 자식 컴포넌트에서 <code class="language-plaintext highlighter-rouge">@api</code> 바인딩 객체 직접 변경</span><a href="#-bad-자식-컴포넌트에서-api-바인딩-객체-직접-변경" class="anchor text-muted"><i class="fas fa-hashtag"></i></a></h4><p>자식 컴포넌트 내부에서 부모가 전달한 객체의 내부 필드를 직접 수정하면 데이터 흐름의 주도권이 깨지고 원인 추적이 어려운 버그가 발생합니다.</p><div class="language-javascript highlighter-rouge"><div class="code-header"> <span data-label-text="JavaScript"><i class="fas fa-code fa-fw small"></i></span> <button aria-label="copy" data-title-succeed="복사되었습니다!"><i class="far fa-clipboard"></i></button></div><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+</pre><td class="rouge-code"><pre><span class="c1">// childComponent.js (BAD)</span>
+<span class="k">import</span> <span class="p">{</span> <span class="nx">LightningElement</span><span class="p">,</span> <span class="nx">api</span> <span class="p">}</span> <span class="k">from</span> <span class="dl">'</span><span class="s1">lwc</span><span class="dl">'</span><span class="p">;</span>
+
+<span class="k">export</span> <span class="k">default</span> <span class="kd">class</span> <span class="nc">ChildComponent</span> <span class="kd">extends</span> <span class="nc">LightningElement</span> <span class="p">{</span>
+    <span class="p">@</span><span class="nd">api</span> <span class="nx">recordDetail</span><span class="p">;</span>
+
+    <span class="nf">handleStatusChange</span><span class="p">(</span><span class="nx">event</span><span class="p">)</span> <span class="p">{</span>
+        <span class="c1">// ❌ 경고/에러 발생: @api로 전달된 객체의 프로퍼티를 직접 수정</span>
+        <span class="k">this</span><span class="p">.</span><span class="nx">recordDetail</span><span class="p">.</span><span class="nx">Status</span> <span class="o">=</span> <span class="nx">event</span><span class="p">.</span><span class="nx">target</span><span class="p">.</span><span class="nx">value</span><span class="p">;</span> 
+    <span class="p">}</span>
+<span class="p">}</span>
+</pre></table></code></div></div><h4 id="-good-얕은깊은-복사를-통한-로컬-상태-관리-및-변경-이벤트-발동"><span class="me-2">⭕ GOOD: 얕은/깊은 복사를 통한 로컬 상태 관리 및 변경 이벤트 발동</span><a href="#-good-얕은깊은-복사를-통한-로컬-상태-관리-및-변경-이벤트-발동" class="anchor text-muted"><i class="fas fa-hashtag"></i></a></h4><p>부모로부터 받은 데이터를 내부 작업용으로 복사하여 사용하거나, 원본 변경이 필요한 경우 이벤트로 부모에게 요청해야 합니다.</p><div class="language-javascript highlighter-rouge"><div class="code-header"> <span data-label-text="JavaScript"><i class="fas fa-code fa-fw small"></i></span> <button aria-label="copy" data-title-succeed="복사되었습니다!"><i class="far fa-clipboard"></i></button></div><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+</pre><td class="rouge-code"><pre><span class="c1">// childComponent.js (GOOD)</span>
+<span class="k">import</span> <span class="p">{</span> <span class="nx">LightningElement</span><span class="p">,</span> <span class="nx">api</span> <span class="p">}</span> <span class="k">from</span> <span class="dl">'</span><span class="s1">lwc</span><span class="dl">'</span><span class="p">;</span>
+
+<span class="k">export</span> <span class="k">default</span> <span class="kd">class</span> <span class="nc">ChildComponent</span> <span class="kd">extends</span> <span class="nc">LightningElement</span> <span class="p">{</span>
+    <span class="nx">_recordDetail</span><span class="p">;</span>
+    <span class="nx">localRecord</span><span class="p">;</span>
+
+    <span class="p">@</span><span class="nd">api</span> 
+    <span class="kd">get</span> <span class="nf">recordDetail</span><span class="p">()</span> <span class="p">{</span>
+        <span class="k">return</span> <span class="k">this</span><span class="p">.</span><span class="nx">_recordDetail</span><span class="p">;</span>
+    <span class="p">}</span>
+    <span class="kd">set</span> <span class="nf">recordDetail</span><span class="p">(</span><span class="nx">value</span><span class="p">)</span> <span class="p">{</span>
+        <span class="k">this</span><span class="p">.</span><span class="nx">_recordDetail</span> <span class="o">=</span> <span class="nx">value</span><span class="p">;</span>
+        <span class="c1">// ⭕ 읽기 전용 객체를 안전하게 얕은 복사(Shallow Copy)하여 로컬 상태로 분리</span>
+        <span class="k">this</span><span class="p">.</span><span class="nx">localRecord</span> <span class="o">=</span> <span class="nx">value</span> <span class="p">?</span> <span class="p">{</span> <span class="p">...</span><span class="nx">value</span> <span class="p">}</span> <span class="p">:</span> <span class="p">{};</span>
+    <span class="p">}</span>
+
+    <span class="nf">handleStatusChange</span><span class="p">(</span><span class="nx">event</span><span class="p">)</span> <span class="p">{</span>
+        <span class="k">this</span><span class="p">.</span><span class="nx">localRecord</span><span class="p">.</span><span class="nx">Status</span> <span class="o">=</span> <span class="nx">event</span><span class="p">.</span><span class="nx">target</span><span class="p">.</span><span class="nx">value</span><span class="p">;</span>
+        
+        <span class="c1">// 부모에게 데이터 변경 사실을 알림</span>
+        <span class="k">this</span><span class="p">.</span><span class="nf">dispatchEvent</span><span class="p">(</span><span class="k">new</span> <span class="nc">CustomEvent</span><span class="p">(</span><span class="dl">'</span><span class="s1">statuschange</span><span class="dl">'</span><span class="p">,</span> <span class="p">{</span>
+            <span class="na">detail</span><span class="p">:</span> <span class="p">{</span> <span class="na">updatedStatus</span><span class="p">:</span> <span class="k">this</span><span class="p">.</span><span class="nx">localRecord</span><span class="p">.</span><span class="nx">Status</span> <span class="p">}</span>
+        <span class="p">}));</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</pre></table></code></div></div><h3 id="자식-메서드-직접-호출-api-method"><span class="me-2">자식 메서드 직접 호출 (<code class="language-plaintext highlighter-rouge">@api</code> Method)</span><a href="#자식-메서드-직접-호출-api-method" class="anchor text-muted"><i class="fas fa-hashtag"></i></a></h3><p>단순 데이터 전달을 넘어 자식 컴포넌트 내부의 폼 리셋, 팝업 오픈 등의 동작을 명시적으로 지시할 때는 <code class="language-plaintext highlighter-rouge">@api</code> 메서드를 활용합니다.</p><div class="language-javascript highlighter-rouge"><div class="code-header"> <span data-label-text="JavaScript"><i class="fas fa-code fa-fw small"></i></span> <button aria-label="copy" data-title-succeed="복사되었습니다!"><i class="far fa-clipboard"></i></button></div><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+</pre><td class="rouge-code"><pre><span class="c1">// childComponent.js</span>
+<span class="k">import</span> <span class="p">{</span> <span class="nx">LightningElement</span><span class="p">,</span> <span class="nx">api</span> <span class="p">}</span> <span class="k">from</span> <span class="dl">'</span><span class="s1">lwc</span><span class="dl">'</span><span class="p">;</span>
+
+<span class="k">export</span> <span class="k">default</span> <span class="kd">class</span> <span class="nc">ChildComponent</span> <span class="kd">extends</span> <span class="nc">LightningElement</span> <span class="p">{</span>
+    <span class="p">@</span><span class="nd">api</span>
+    <span class="nf">resetForm</span><span class="p">()</span> <span class="p">{</span>
+        <span class="kd">const</span> <span class="nx">inputFields</span> <span class="o">=</span> <span class="k">this</span><span class="p">.</span><span class="nx">template</span><span class="p">.</span><span class="nf">querySelectorAll</span><span class="p">(</span><span class="dl">'</span><span class="s1">lightning-input</span><span class="dl">'</span><span class="p">);</span>
+        <span class="k">if </span><span class="p">(</span><span class="nx">inputFields</span><span class="p">)</span> <span class="p">{</span>
+            <span class="nx">inputFields</span><span class="p">.</span><span class="nf">forEach</span><span class="p">(</span><span class="nx">field</span> <span class="o">=&gt;</span> <span class="nx">field</span><span class="p">.</span><span class="nf">reset</span><span class="p">());</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</pre></table></code></div></div><hr /><h2 id="2-자식--부모-통신-customevent와-shadow-dom-경계"><span class="me-2">2. 자식 → 부모 통신: <code class="language-plaintext highlighter-rouge">CustomEvent</code>와 Shadow DOM 경계</span><a href="#2-자식--부모-통신-customevent와-shadow-dom-경계" class="anchor text-muted"><i class="fas fa-hashtag"></i></a></h2><p>자식 컴포넌트가 부모에게 상태 변경을 알릴 때는 표준 <code class="language-plaintext highlighter-rouge">CustomEvent</code>를 사용합니다. 이때 Web Components의 <strong>Shadow DOM encapsulation</strong> 특성으로 인해 <code class="language-plaintext highlighter-rouge">bubbles</code>와 <code class="language-plaintext highlighter-rouge">composed</code> 옵션 조합을 정확히 이해하고 설정해야 합니다.</p><h3 id="customevent-이벤트-버블링-옵션-조합표"><span class="me-2">CustomEvent 이벤트 버블링 옵션 조합표</span><a href="#customevent-이벤트-버블링-옵션-조합표" class="anchor text-muted"><i class="fas fa-hashtag"></i></a></h3><div class="table-wrapper"><table><thead><tr><th style="text-align: left"><code class="language-plaintext highlighter-rouge">bubbles</code><th style="text-align: left"><code class="language-plaintext highlighter-rouge">composed</code><th style="text-align: left">버블링 범위 및 특징<th style="text-align: left">실무 권장 사용처<tbody><tr><td style="text-align: left"><code class="language-plaintext highlighter-rouge">false</code><td style="text-align: left"><code class="language-plaintext highlighter-rouge">false</code><td style="text-align: left"><strong>(기본값)</strong> 이벤트가 생성된 요소의 <strong>직속 부모 HTML</strong>에만 전달됨. Shadow DOM 경계를 넘지 않음.<td style="text-align: left"><strong>가장 권장됨</strong>. 단순 직속 부모-자식 간 이벤트 전달<tr><td style="text-align: left"><code class="language-plaintext highlighter-rouge">true</code><td style="text-align: left"><code class="language-plaintext highlighter-rouge">false</code><td style="text-align: left">동일한 Shadow DOM 내부 트리 상위 요소로 캡처되며 올라감. Shadow DOM 경계는 넘지 못함.<td style="text-align: left">자식 컴포넌트 템플릿 내부의 슬롯(slot) 요소 간 이벤트 전달<tr><td style="text-align: left"><code class="language-plaintext highlighter-rouge">true</code><td style="text-align: left"><code class="language-plaintext highlighter-rouge">true</code><td style="text-align: left"><strong>Shadow DOM 경계를 뚫고</strong> 최상위 DOM 트리까지 이벤트가 전파됨.<td style="text-align: left">전역 DOM 레벨의 캡처가 불가피한 특수 유틸리티 컴포넌트</table></div><blockquote class="prompt-tip"><p><code class="language-plaintext highlighter-rouge">bubbles: true</code>와 <code class="language-plaintext highlighter-rouge">composed: true</code>를 무분별하게 남발하면 Shadow DOM 경계를 넘어 상위의 원치 않는 컴포넌트 캡처 레벨까지 이벤트가 오염(Pollution)될 위험이 있습니다. 특별한 사유가 없다면 기본값(<code class="language-plaintext highlighter-rouge">false</code>, <code class="language-plaintext highlighter-rouge">false</code>)을 사용하세요.</p></blockquote><h3 id="실무-구현-코드-good-case"><span class="me-2">실무 구현 코드 (Good Case)</span><a href="#실무-구현-코드-good-case" class="anchor text-muted"><i class="fas fa-hashtag"></i></a></h3><div class="language-javascript highlighter-rouge"><div class="code-header"> <span data-label-text="JavaScript"><i class="fas fa-code fa-fw small"></i></span> <button aria-label="copy" data-title-succeed="복사되었습니다!"><i class="far fa-clipboard"></i></button></div><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+</pre><td class="rouge-code"><pre><span class="c1">// childLineItem.js</span>
+<span class="k">import</span> <span class="p">{</span> <span class="nx">LightningElement</span> <span class="p">}</span> <span class="k">from</span> <span class="dl">'</span><span class="s1">lwc</span><span class="dl">'</span><span class="p">;</span>
+
+<span class="k">export</span> <span class="k">default</span> <span class="kd">class</span> <span class="nc">ChildLineItem</span> <span class="kd">extends</span> <span class="nc">LightningElement</span> <span class="p">{</span>
+    <span class="nf">handleRemove</span><span class="p">()</span> <span class="p">{</span>
+        <span class="c1">// ⭕ payload는 detail 객체에 담고, 이벤트 명은 소문자로 전달 (kebab-case 전파 규칙 권장)</span>
+        <span class="kd">const</span> <span class="nx">removeEvent</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">CustomEvent</span><span class="p">(</span><span class="dl">'</span><span class="s1">itemremove</span><span class="dl">'</span><span class="p">,</span> <span class="p">{</span>
+            <span class="na">detail</span><span class="p">:</span> <span class="p">{</span> <span class="na">itemId</span><span class="p">:</span> <span class="dl">'</span><span class="s1">00k5g000001234AAA</span><span class="dl">'</span> <span class="p">},</span>
+            <span class="na">bubbles</span><span class="p">:</span> <span class="kc">false</span><span class="p">,</span>
+            <span class="na">composed</span><span class="p">:</span> <span class="kc">false</span>
+        <span class="p">});</span>
+        <span class="k">this</span><span class="p">.</span><span class="nf">dispatchEvent</span><span class="p">(</span><span class="nx">removeEvent</span><span class="p">);</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</pre></table></code></div></div><div class="language-html highlighter-rouge"><div class="code-header"> <span data-label-text="HTML"><i class="fas fa-code fa-fw small"></i></span> <button aria-label="copy" data-title-succeed="복사되었습니다!"><i class="far fa-clipboard"></i></button></div><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+</pre><td class="rouge-code"><pre><span class="c">&lt;!-- parentContainer.html --&gt;</span>
+<span class="nt">&lt;template&gt;</span>
+    <span class="c">&lt;!-- ⭕ 하이픈 규칙(kebab-case) 이벤트 핸들러 바인딩: onitemremove --&gt;</span>
+    <span class="nt">&lt;c-child-line-item</span> <span class="na">onitemremove=</span><span class="s">{handleItemRemove}</span><span class="nt">&gt;&lt;/c-child-line-item&gt;</span>
+<span class="nt">&lt;/template&gt;</span>
+</pre></table></code></div></div><div class="language-javascript highlighter-rouge"><div class="code-header"> <span data-label-text="JavaScript"><i class="fas fa-code fa-fw small"></i></span> <button aria-label="copy" data-title-succeed="복사되었습니다!"><i class="far fa-clipboard"></i></button></div><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+</pre><td class="rouge-code"><pre><span class="c1">// parentContainer.js</span>
+<span class="k">import</span> <span class="p">{</span> <span class="nx">LightningElement</span> <span class="p">}</span> <span class="k">from</span> <span class="dl">'</span><span class="s1">lwc</span><span class="dl">'</span><span class="p">;</span>
+
+<span class="k">export</span> <span class="k">default</span> <span class="kd">class</span> <span class="nc">ParentContainer</span> <span class="kd">extends</span> <span class="nc">LightningElement</span> <span class="p">{</span>
+    <span class="nf">handleItemRemove</span><span class="p">(</span><span class="nx">event</span><span class="p">)</span> <span class="p">{</span>
+        <span class="c1">// event.detail 객체를 통해 전달받은 데이터 추출</span>
+        <span class="kd">const</span> <span class="nx">itemId</span> <span class="o">=</span> <span class="nx">event</span><span class="p">.</span><span class="nx">detail</span><span class="p">.</span><span class="nx">itemId</span><span class="p">;</span>
+        <span class="nx">console</span><span class="p">.</span><span class="nf">log</span><span class="p">(</span><span class="s2">`Removed Item ID: </span><span class="p">${</span><span class="nx">itemId</span><span class="p">}</span><span class="s2">`</span><span class="p">);</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</pre></table></code></div></div><hr /><h2 id="3-계층-관계가-없는-독립-컴포넌트-lightning-message-service-lms"><span class="me-2">3. 계층 관계가 없는 독립 컴포넌트: Lightning Message Service (LMS)</span><a href="#3-계층-관계가-없는-독립-컴포넌트-lightning-message-service-lms" class="anchor text-muted"><i class="fas fa-hashtag"></i></a></h2><p>동일한 Lightning Page 안에서 전혀 다른 영역에 위치하거나, Utility Bar, Console Tab, Aurora/Visualforce 페이지와 통신해야 하는 경우 <strong>Lightning Message Service (LMS)</strong>가 표준 해법입니다.</p><p>LMS는 전역 pub/sub 패턴으로 작동하며, 컴포넌트 파괴 시 <strong>구독 해제(Unsubscribe)</strong>를 명시적으로 처리하지 않으면 메모리 누수(Memory Leak)가 발생하여 이전 탭의 데이터가 남아있거나 중복 이벤트가 실행될 수 있습니다.</p><h3 id="step-1-lightning-message-channel-정의-xml"><span class="me-2">Step 1: Lightning Message Channel 정의 (XML)</span><a href="#step-1-lightning-message-channel-정의-xml" class="anchor text-muted"><i class="fas fa-hashtag"></i></a></h3><p><code class="language-plaintext highlighter-rouge">force-app/main/default/messageChannels/</code> 경로에 XML 파일을 생성합니다.</p><div class="language-xml highlighter-rouge"><div class="code-header"> <span data-label-text="XML"><i class="fas fa-code fa-fw small"></i></span> <button aria-label="copy" data-title-succeed="복사되었습니다!"><i class="far fa-clipboard"></i></button></div><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+</pre><td class="rouge-code"><pre><span class="c">&lt;!-- QuoteMessageChannel.messageChannel-meta.xml --&gt;</span>
+<span class="cp">&lt;?xml version="1.0" encoding="UTF-8"?&gt;</span>
+<span class="nt">&lt;LightningMessageChannel</span> <span class="na">xmlns=</span><span class="s">"http://soap.sforce.com/2006/04/metadata"</span><span class="nt">&gt;</span>
+    <span class="nt">&lt;masterLabel&gt;</span>QuoteMessageChannel<span class="nt">&lt;/masterLabel&gt;</span>
+    <span class="nt">&lt;isExposed&gt;</span>true<span class="nt">&lt;/isExposed&gt;</span>
+    <span class="nt">&lt;description&gt;</span>견적서 상태 및 금액 변경 전파용 메시지 채널<span class="nt">&lt;/description&gt;</span>
+    <span class="nt">&lt;lightningMessageFields&gt;</span>
+        <span class="nt">&lt;fieldName&gt;</span>quoteId<span class="nt">&lt;/fieldName&gt;</span>
+        <span class="nt">&lt;description&gt;</span>변경 데이터의 Record ID<span class="nt">&lt;/description&gt;</span>
+    <span class="nt">&lt;/lightningMessageFields&gt;</span>
+    <span class="nt">&lt;lightningMessageFields&gt;</span>
+        <span class="nt">&lt;fieldName&gt;</span>actionType<span class="nt">&lt;/fieldName&gt;</span>
+        <span class="nt">&lt;description&gt;</span>행위 타입 (REFRESH, CALCULATE)<span class="nt">&lt;/description&gt;</span>
+    <span class="nt">&lt;/lightningMessageFields&gt;</span>
+<span class="nt">&lt;/LightningMessageChannel&gt;</span>
+</pre></table></code></div></div><h3 id="step-2-publisher-발행자-컴포넌트"><span class="me-2">Step 2: Publisher (발행자) 컴포넌트</span><a href="#step-2-publisher-발행자-컴포넌트" class="anchor text-muted"><i class="fas fa-hashtag"></i></a></h3><div class="language-javascript highlighter-rouge"><div class="code-header"> <span data-label-text="JavaScript"><i class="fas fa-code fa-fw small"></i></span> <button aria-label="copy" data-title-succeed="복사되었습니다!"><i class="far fa-clipboard"></i></button></div><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+</pre><td class="rouge-code"><pre><span class="c1">// quoteEditor.js</span>
+<span class="k">import</span> <span class="p">{</span> <span class="nx">LightningElement</span><span class="p">,</span> <span class="nx">wire</span> <span class="p">}</span> <span class="k">from</span> <span class="dl">'</span><span class="s1">lwc</span><span class="dl">'</span><span class="p">;</span>
+<span class="k">import</span> <span class="p">{</span> <span class="nx">publish</span><span class="p">,</span> <span class="nx">MessageContext</span> <span class="p">}</span> <span class="k">from</span> <span class="dl">'</span><span class="s1">lightning/messageService</span><span class="dl">'</span><span class="p">;</span>
+<span class="k">import</span> <span class="nx">QUOTE_CHANNEL</span> <span class="k">from</span> <span class="dl">'</span><span class="s1">@salesforce/messageChannel/QuoteMessageChannel__c</span><span class="dl">'</span><span class="p">;</span>
+
+<span class="k">export</span> <span class="k">default</span> <span class="kd">class</span> <span class="nc">QuoteEditor</span> <span class="kd">extends</span> <span class="nc">LightningElement</span> <span class="p">{</span>
+    <span class="c1">// ⭕ MessageContext를 wire로 주입받아 라이프사이클 관리 이점을 취함</span>
+    <span class="p">@</span><span class="nd">wire</span><span class="p">(</span><span class="nx">MessageContext</span><span class="p">)</span>
+    <span class="nx">messageContext</span><span class="p">;</span>
+
+    <span class="nf">handleSaveSuccess</span><span class="p">()</span> <span class="p">{</span>
+        <span class="kd">const</span> <span class="nx">payload</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="na">quoteId</span><span class="p">:</span> <span class="dl">'</span><span class="s1">0Q05g000000XXXXAAA</span><span class="dl">'</span><span class="p">,</span>
+            <span class="na">actionType</span><span class="p">:</span> <span class="dl">'</span><span class="s1">REFRESH</span><span class="dl">'</span>
+        <span class="p">};</span>
+        <span class="c1">// 메시지 발행</span>
+        <span class="nf">publish</span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="nx">messageContext</span><span class="p">,</span> <span class="nx">QUOTE_CHANNEL</span><span class="p">,</span> <span class="nx">payload</span><span class="p">);</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</pre></table></code></div></div><h3 id="step-3-subscriber-구독자-컴포넌트--메모리-누수-방지"><span class="me-2">Step 3: Subscriber (구독자) 컴포넌트 &amp; 메모리 누수 방지</span><a href="#step-3-subscriber-구독자-컴포넌트--메모리-누수-방지" class="anchor text-muted"><i class="fas fa-hashtag"></i></a></h3><h4 id="-good-disconnectedcallback을-통한-안전한-메모리-해제"><span class="me-2">⭕ GOOD: <code class="language-plaintext highlighter-rouge">disconnectedCallback</code>을 통한 안전한 메모리 해제</span><a href="#-good-disconnectedcallback을-통한-안전한-메모리-해제" class="anchor text-muted"><i class="fas fa-hashtag"></i></a></h4><div class="language-javascript highlighter-rouge"><div class="code-header"> <span data-label-text="JavaScript"><i class="fas fa-code fa-fw small"></i></span> <button aria-label="copy" data-title-succeed="복사되었습니다!"><i class="far fa-clipboard"></i></button></div><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+</pre><td class="rouge-code"><pre><span class="c1">// quoteSummaryHeader.js</span>
+<span class="k">import</span> <span class="p">{</span> <span class="nx">LightningElement</span><span class="p">,</span> <span class="nx">wire</span> <span class="p">}</span> <span class="k">from</span> <span class="dl">'</span><span class="s1">lwc</span><span class="dl">'</span><span class="p">;</span>
+<span class="k">import</span> <span class="p">{</span> <span class="nx">subscribe</span><span class="p">,</span> <span class="nx">unsubscribe</span><span class="p">,</span> <span class="nx">APPLICATION_SCOPE</span><span class="p">,</span> <span class="nx">MessageContext</span> <span class="p">}</span> <span class="k">from</span> <span class="dl">'</span><span class="s1">lightning/messageService</span><span class="dl">'</span><span class="p">;</span>
+<span class="k">import</span> <span class="nx">QUOTE_CHANNEL</span> <span class="k">from</span> <span class="dl">'</span><span class="s1">@salesforce/messageChannel/QuoteMessageChannel__c</span><span class="dl">'</span><span class="p">;</span>
+
+<span class="k">export</span> <span class="k">default</span> <span class="kd">class</span> <span class="nc">QuoteSummaryHeader</span> <span class="kd">extends</span> <span class="nc">LightningElement</span> <span class="p">{</span>
+    <span class="nx">subscription</span> <span class="o">=</span> <span class="kc">null</span><span class="p">;</span>
+
+    <span class="p">@</span><span class="nd">wire</span><span class="p">(</span><span class="nx">MessageContext</span><span class="p">)</span>
+    <span class="nx">messageContext</span><span class="p">;</span>
+
+    <span class="c1">// 컴포넌트가 DOM에 연결될 때 구독 시작</span>
+    <span class="nf">connectedCallback</span><span class="p">()</span> <span class="p">{</span>
+        <span class="k">this</span><span class="p">.</span><span class="nf">subscribeToMessageChannel</span><span class="p">();</span>
+    <span class="p">}</span>
+
+    <span class="c1">// 컴포넌트가 DOM에서 제거될 때 반드시 구독 해제 (메모리 누수 방지 핵심)</span>
+    <span class="nf">disconnectedCallback</span><span class="p">()</span> <span class="p">{</span>
+        <span class="k">this</span><span class="p">.</span><span class="nf">unsubscribeFromMessageChannel</span><span class="p">();</span>
+    <span class="p">}</span>
+
+    <span class="nf">subscribeToMessageChannel</span><span class="p">()</span> <span class="p">{</span>
+        <span class="k">if </span><span class="p">(</span><span class="o">!</span><span class="k">this</span><span class="p">.</span><span class="nx">subscription</span><span class="p">)</span> <span class="p">{</span>
+            <span class="k">this</span><span class="p">.</span><span class="nx">subscription</span> <span class="o">=</span> <span class="nf">subscribe</span><span class="p">(</span>
+                <span class="k">this</span><span class="p">.</span><span class="nx">messageContext</span><span class="p">,</span>
+                <span class="nx">QUOTE_CHANNEL</span><span class="p">,</span>
+                <span class="p">(</span><span class="nx">message</span><span class="p">)</span> <span class="o">=&gt;</span> <span class="k">this</span><span class="p">.</span><span class="nf">handleMessage</span><span class="p">(</span><span class="nx">message</span><span class="p">),</span>
+                <span class="p">{</span> <span class="na">scope</span><span class="p">:</span> <span class="nx">APPLICATION_SCOPE</span> <span class="p">}</span> <span class="c1">// 필요 시 앱 전역 스코프 설정</span>
+            <span class="p">);</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+
+    <span class="nf">unsubscribeFromMessageChannel</span><span class="p">()</span> <span class="p">{</span>
+        <span class="k">if </span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="nx">subscription</span><span class="p">)</span> <span class="p">{</span>
+            <span class="nf">unsubscribe</span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="nx">subscription</span><span class="p">);</span>
+            <span class="k">this</span><span class="p">.</span><span class="nx">subscription</span> <span class="o">=</span> <span class="kc">null</span><span class="p">;</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+
+    <span class="nf">handleMessage</span><span class="p">(</span><span class="nx">message</span><span class="p">)</span> <span class="p">{</span>
+        <span class="k">if </span><span class="p">(</span><span class="nx">message</span><span class="p">.</span><span class="nx">actionType</span> <span class="o">===</span> <span class="dl">'</span><span class="s1">REFRESH</span><span class="dl">'</span><span class="p">)</span> <span class="p">{</span>
+            <span class="nx">console</span><span class="p">.</span><span class="nf">log</span><span class="p">(</span><span class="s2">`Header refreshed for Quote: </span><span class="p">${</span><span class="nx">message</span><span class="p">.</span><span class="nx">quoteId</span><span class="p">}</span><span class="s2">`</span><span class="p">);</span>
+            <span class="c1">// 로직 실행 (예: Apex Imperative Call로 다시 조회)</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</pre></table></code></div></div><hr /><h2 id="성능-고려사항-및-실무-아키텍처-체크리스트"><span class="me-2">성능 고려사항 및 실무 아키텍처 체크리스트</span><a href="#성능-고려사항-및-실무-아키텍처-체크리스트" class="anchor text-muted"><i class="fas fa-hashtag"></i></a></h2><div class="table-wrapper"><table><thead><tr><th style="text-align: left">구별 항목<th style="text-align: left"><code class="language-plaintext highlighter-rouge">@api</code> Property/Method<th style="text-align: left">CustomEvent<th style="text-align: left">Lightning Message Service (LMS)<tbody><tr><td style="text-align: left"><strong>통신 방향</strong><td style="text-align: left">Top -&gt; Down (부모 -&gt; 자식)<td style="text-align: left">Bottom -&gt; Up (자식 -&gt; 부모)<td style="text-align: left">Any -&gt; Any (N : N 관계)<tr><td style="text-align: left"><strong>의존성 결합도</strong><td style="text-align: left">강한 결합 (Direct Relation)<td style="text-align: left">느슨한 결합 (Loose Coupling)<td style="text-align: left">완전 분리 (Decoupled)<tr><td style="text-align: left"><strong>성능 오버헤드</strong><td style="text-align: left">없음 (가장 빠름)<td style="text-align: left">미미함 (DOM 버블링)<td style="text-align: left">메시지 브로커 경유로 약간 발생<tr><td style="text-align: left"><strong>메모리 관리</strong><td style="text-align: left">프레임워크 자동 처리<td style="text-align: left">프레임워크 자동 처리<td style="text-align: left"><strong>개발자가 <code class="language-plaintext highlighter-rouge">unsubscribe()</code> 직접 관리 필요</strong></table></div><h3 id="코드-리뷰-체크리스트"><span class="me-2">코드 리뷰 체크리스트</span><a href="#코드-리뷰-체크리스트" class="anchor text-muted"><i class="fas fa-hashtag"></i></a></h3><ol><li><strong><code class="language-plaintext highlighter-rouge">@api</code> 객체 수정 여부</strong>: 자식 컴포넌트 내부에서 <code class="language-plaintext highlighter-rouge">@api</code>로 전달받은 객체나 배열을 직접 mutating(수정)하고 있지 않은가?<li><strong>이벤트 명명 규칙</strong>: CustomEvent 이름 작성 시 대문자나 하이픈 사용 오류 없이 <strong>전부 소문자(lowercase)</strong> 또는 <strong>kebab-case</strong> 가이드를 준수했는가? (<code class="language-plaintext highlighter-rouge">onstatus_change</code> ❌ -&gt; <code class="language-plaintext highlighter-rouge">onstatuschange</code> ⭕)<li><strong>Event Bubbling 남용</strong>: 불필요하게 <code class="language-plaintext highlighter-rouge">composed: true</code> 및 <code class="language-plaintext highlighter-rouge">bubbles: true</code>를 함께 사용하여 캡처 범위를 Shadow DOM 외부로 노출시키지 않았는가?<li><strong>LMS Unsubscribe 누락</strong>: LMS 사용 시 <code class="language-plaintext highlighter-rouge">disconnectedCallback()</code>에서 <code class="language-plaintext highlighter-rouge">unsubscribe()</code> 핸들러 처리가 누락되어 탭 이동 시 메모리 누수가 발생하지 않는가?</ol></div><div class="post-tail-wrapper text-muted"><div class="post-meta mb-3"> <i class="far fa-folder-open fa-fw me-1"></i> <a href="/pr-preview/pr-9/categories/salesforce/">Salesforce</a>, <a href="/pr-preview/pr-9/categories/lwc/">LWC</a></div><div class="post-tags"> <i class="fa fa-tags fa-fw me-1"></i> <a href="/pr-preview/pr-9/tags/lwc/" class="post-tag no-text-decoration" >lwc</a> <a href="/pr-preview/pr-9/tags/lightning-web-components/" class="post-tag no-text-decoration" >lightning-web-components</a> <a href="/pr-preview/pr-9/tags/lms/" class="post-tag no-text-decoration" >lms</a> <a href="/pr-preview/pr-9/tags/custom-event/" class="post-tag no-text-decoration" >custom-event</a> <a href="/pr-preview/pr-9/tags/frontend/" class="post-tag no-text-decoration" >frontend</a></div><div class=" post-tail-bottom d-flex justify-content-between align-items-center mt-5 pb-2 " ><div class="license-wrapper"> 이 기사는 저작권자의 <a href="https://creativecommons.org/licenses/by/4.0/"> CC BY 4.0 </a> 라이센스를 따릅니다.</div><div class="share-wrapper d-flex align-items-center"> <span class="share-label text-muted">공유하기</span> <span class="share-icons"> <a href="https://twitter.com/intent/tweet?text=LWC%20%EC%BB%B4%ED%8F%AC%EB%84%8C%ED%8A%B8%20%ED%86%B5%EC%8B%A0%20%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98%20%EC%B4%9D%EC%A0%95%EB%A6%AC:%20Parent-Child,%20CustomEvent%EB%B6%80%ED%84%B0%20LMS%EA%B9%8C%EC%A7%80%20-%20Pragmatic%20Dev%20Note&url=https%3A%2F%2Ftaeyeonimda.github.io%2Fpr-preview%2Fpr-9%2Fposts%2Fsalesforce-lwc-communication-patterns-lms-pubsub%2F" target="_blank" rel="noopener" data-bs-toggle="tooltip" data-bs-placement="top" title="Twitter" aria-label="Twitter"> <i class="fa-fw fa-brands fa-square-x-twitter"></i> </a> <a href="https://www.facebook.com/sharer/sharer.php?title=LWC%20%EC%BB%B4%ED%8F%AC%EB%84%8C%ED%8A%B8%20%ED%86%B5%EC%8B%A0%20%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98%20%EC%B4%9D%EC%A0%95%EB%A6%AC:%20Parent-Child,%20CustomEvent%EB%B6%80%ED%84%B0%20LMS%EA%B9%8C%EC%A7%80%20-%20Pragmatic%20Dev%20Note&u=https%3A%2F%2Ftaeyeonimda.github.io%2Fpr-preview%2Fpr-9%2Fposts%2Fsalesforce-lwc-communication-patterns-lms-pubsub%2F" target="_blank" rel="noopener" data-bs-toggle="tooltip" data-bs-placement="top" title="Facebook" aria-label="Facebook"> <i class="fa-fw fab fa-facebook-square"></i> </a> <a href="https://t.me/share/url?url=https%3A%2F%2Ftaeyeonimda.github.io%2Fpr-preview%2Fpr-9%2Fposts%2Fsalesforce-lwc-communication-patterns-lms-pubsub%2F&text=LWC%20%EC%BB%B4%ED%8F%AC%EB%84%8C%ED%8A%B8%20%ED%86%B5%EC%8B%A0%20%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98%20%EC%B4%9D%EC%A0%95%EB%A6%AC:%20Parent-Child,%20CustomEvent%EB%B6%80%ED%84%B0%20LMS%EA%B9%8C%EC%A7%80%20-%20Pragmatic%20Dev%20Note" target="_blank" rel="noopener" data-bs-toggle="tooltip" data-bs-placement="top" title="Telegram" aria-label="Telegram"> <i class="fa-fw fab fa-telegram"></i> </a> <button id="copy-link" aria-label="Copy link" class="btn small" data-bs-toggle="tooltip" data-bs-placement="top" title="링크 복사하기" data-title-succeed="링크가 복사되었습니다!" > <i class="fa-fw fas fa-link pe-none fs-6"></i> </button> </span></div></div></div></article></main><aside aria-label="Panel" id="panel-wrapper" class="col-xl-3 ps-2 text-muted"><div class="access"><section id="access-lastmod"><h2 class="panel-heading">최근 업데이트</h2><ul class="content list-unstyled ps-0 pb-1 ms-1 mt-2"><li class="text-truncate lh-lg"> <a href="/pr-preview/pr-9/posts/design-agents-for-ai-skills-in-coworker/">Agentforce Coworker와 AI Skills 연동 아키텍처: Apex와 Flow를 연결하는 에이전트 설계 실무</a><li class="text-truncate lh-lg"> <a href="/pr-preview/pr-9/posts/salesforce-lwc-communication-patterns-lms-pubsub/">LWC 컴포넌트 통신 아키텍처 총정리: Parent-Child, CustomEvent부터 LMS까지</a><li class="text-truncate lh-lg"> <a href="/pr-preview/pr-9/posts/user-access-policies-salescloud-servicecloud/">User Access Policies 심층 분석과 알아두면 유용한 Sales/Service Cloud 핵심 기능 3선</a><li class="text-truncate lh-lg"> <a href="/pr-preview/pr-9/posts/salesforce-report-1/">Salesforce 리포트 & 대시보드 실무 가이드 (1편) - 커스텀 리포트 타입, 조인 리포트, 크로스 필터와 한계점 완벽 분석</a><li class="text-truncate lh-lg"> <a href="/pr-preview/pr-9/posts/salesforce-soql-query-optimization-skinny-table-indexing/">대용량 데이터(LDV) 환경에서의 SOQL 쿼리 성능 최적화와 Query Plan 분석 실무 - Salesforce Apex 엔터프라이즈 아키텍처 #3</a></ul></section><section><h2 class="panel-heading">인기 태그</h2><div class="d-flex flex-wrap mt-3 mb-1 me-3"> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-9/tags/salesforce/">salesforce</a> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-9/tags/architecture/">architecture</a> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-9/tags/best-practices/">best-practices</a> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-9/tags/lwc/">lwc</a> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-9/tags/agentforce/">agentforce</a> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-9/tags/apex/">apex</a> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-9/tags/governor-limits/">governor-limits</a> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-9/tags/ai-skills/">ai skills</a> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-9/tags/ai/">ai</a> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-9/tags/asynchronous-apex/">asynchronous-apex</a></div></section></div><div class="toc-border-cover z-3"></div><section id="toc-wrapper" class="invisible position-sticky ps-0 pe-4 pb-4"><h2 class="panel-heading ps-3 pb-2 mb-0">바로가기</h2><nav id="toc"></nav></section></aside></div><div class="row"><div id="tail-wrapper" class="col-12 col-lg-11 col-xl-9 px-md-4"><aside id="related-posts" aria-labelledby="related-label"><h3 class="mb-4" id="related-label">관련된 글</h3><nav class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4 mb-4"><article class="col"> <a href="/pr-preview/pr-9/posts/headless-development-with-metadata-visualizer-and-live-preview/" class="post-preview card h-100"><div class="card-body"> <time data-ts="1796242111" data-df="YYYY/MM/DD" > 2026/12/03 </time><h4 class="pt-0 my-2">Salesforce 헤드리스 개발 혁신: 메타데이터 시각화와 실시간 프리뷰 활용법</h4><div class="text-muted"><p>Salesforce Headless Toolkit, Metadata Visualizer, Live Preview를 결합해 에이전트 기반 개발의 생산성을 높이고 UI 및 메타데이터 가시성을 확보하는 실무 가이드</p></div></div></a></article><article class="col"> <a href="/pr-preview/pr-9/posts/lwc-2026-lwc/" class="post-preview card h-100"><div class="card-body"> <time data-ts="1796024748" data-df="YYYY/MM/DD" > 2026/11/30 </time><h4 class="pt-0 my-2">Salesforce LWC 최신 패러다임: GraphQL Wire Adapter와 반응형 아키텍처 실무 구축 - Special Deep Dive #1</h4><div class="text-muted"><p>Salesforce LWC 최신 신기술인 GraphQL Wire Adapter(lightning/uiGraphQLApi)를 활용하여 Apex 호출을 최소화하고 UI 반응성을 극대화하는 고성능 컴포넌트 아키텍처를 다룹니다.</p></div></div></a></article><article class="col"> <a href="/pr-preview/pr-9/posts/design-agents-for-ai-skills-in-coworker/" class="post-preview card h-100"><div class="card-body"> <time data-ts="1796996643" data-df="YYYY/MM/DD" > 2026/12/11 </time><h4 class="pt-0 my-2">Agentforce Coworker와 AI Skills 연동 아키텍처: Apex와 Flow를 연결하는 에이전트 설계 실무</h4><div class="text-muted"><p>Agentforce Coworker의 AI Skill과 백엔드 Apex/Flow를 오케스트레이션하는 전문 에이전트 설계 패턴과 엔터프라이즈 실무 구현 팁을 정리합니다.</p></div></div></a></article></nav></aside><nav class="post-navigation d-flex justify-content-between" aria-label="Post Navigation"> <a href="/pr-preview/pr-9/posts/user-access-policies-salescloud-servicecloud/" class="btn btn-outline-primary" aria-label="이전 글" ><p>User Access Policies 심층 분석과 알아두면 유용한 Sales/Service Cloud 핵심 기능 3선</p></a> <a href="/pr-preview/pr-9/posts/design-agents-for-ai-skills-in-coworker/" class="btn btn-outline-primary" aria-label="다음 글" ><p>Agentforce Coworker와 AI Skills 연동 아키텍처: Apex와 Flow를 연결하는 에이전트 설계 실무</p></a></nav><footer aria-label="Site Info" class=" d-flex flex-column justify-content-center text-muted flex-lg-row justify-content-lg-between align-items-lg-center pb-lg-3 " ><p>© <time>2026</time> <a href="https://github.com/taeyeonimda">Pragmatic Dev</a>. <span data-bs-toggle="tooltip" data-bs-placement="top" title="명시되지 않는 한 이 사이트의 블로그 게시물은 작성자의 Creative Commons Attribution 4.0 International(CC BY 4.0) 라이선스에 따라 사용이 허가되었습니다." >일부 권리 보유</span></p><p>Powered by <a href="https://jekyllrb.com" target="_blank" rel="noopener">Jekyll</a> with <a data-bs-toggle="tooltip" data-bs-placement="top" title="v7.4.1" href="https://github.com/cotes2020/jekyll-theme-chirpy" target="_blank" rel="noopener" >Chirpy</a> theme</p></footer></div></div><div id="search-result-wrapper" class="d-flex justify-content-center d-none"><div class="col-11 content"><div id="search-hints"><section><h2 class="panel-heading">인기 태그</h2><div class="d-flex flex-wrap mt-3 mb-1 me-3"> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-9/tags/salesforce/">salesforce</a> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-9/tags/architecture/">architecture</a> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-9/tags/best-practices/">best-practices</a> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-9/tags/lwc/">lwc</a> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-9/tags/agentforce/">agentforce</a> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-9/tags/apex/">apex</a> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-9/tags/governor-limits/">governor-limits</a> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-9/tags/ai-skills/">ai skills</a> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-9/tags/ai/">ai</a> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-9/tags/asynchronous-apex/">asynchronous-apex</a></div></section></div><div id="search-results" class="d-flex flex-wrap justify-content-center text-muted mt-3"></div></div></div></div><aside aria-label="Scroll to Top"> <button id="back-to-top" type="button" class="btn btn-lg btn-box-shadow"> <i class="fas fa-angle-up"></i> </button></aside></div><div id="mask" class="d-none position-fixed w-100 h-100 z-1"></div><script> document.addEventListener('DOMContentLoaded', () => { SimpleJekyllSearch({ searchInput: document.getElementById('search-input'), resultsContainer: document.getElementById('search-results'), json: '/pr-preview/pr-9/assets/js/data/search.json', searchResultTemplate: '<article class="px-1 px-sm-2 px-lg-4 px-xl-0"><header><h2><a href="{url}">{title}</a></h2><div class="post-meta d-flex flex-column flex-sm-row text-muted mt-1 mb-1"> {categories} {tags}</div></header><p>{content}</p></article>', noResultsText: '<p class="mt-5">검색 결과가 없습니다.</p>', templateMiddleware: function(prop, value, template) { if (prop === 'categories') { if (value === '') { return `${value}`; } else { return `<div class="me-sm-4"><i class="far fa-folder fa-fw"></i>${value}</div>`; } } if (prop === 'tags') { if (value === '') { return `${value}`; } else { return `<div><i class="fa fa-tag fa-fw"></i>${value}</div>`; } } } }); }); </script>
