@@ -68,6 +68,12 @@
       "file": "_posts/2026-12-10-salesforce-lwc-communication-patterns-lms-pubsub.md",
       "source_url": null,
       "curriculum_id": "sf-lwc-01"
+      "date": "2026-12-10 14:11:00 +0900",
+      "track": "Custom Topic (사용자 지정 주제)",
+      "title": "User Access Policies 심층 분석과 알아두면 유용한 Sales/Service Cloud 핵심 기능 3선",
+      "file": "_posts/2026-12-10-user-access-policies-salescloud-servicecloud.md",
+      "source_url": null,
+      "curriculum_id": null
     }
   ]
 }
