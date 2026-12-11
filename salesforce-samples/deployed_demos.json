@@ -76,6 +76,28 @@
       "status": "skipped",
       "reason": "본문은 Salesforce 커스텀 리포트 타입(CRT), 크로스 필터, 조인 리포트 및 대시보드 거버너 리밋에 대한 아키텍처 분석과 실무 설계 가이드를 다룬 글이며, 배포 가능한 LWC, Aura, Apex 구현 코드가 포함되어 있지 않습니다.",
       "checked_at": "2026-12-10 11:33:11 +0900"
+    },
+    "_posts/2026-12-10-user-access-policies-salescloud-servicecloud.md": {
+      "title": "User Access Policies 심층 분석과 알아두면 유용한 Sales/Service Cloud 핵심 기능 3선",
+      "slug": "user-access-policies-salescloud-servicecloud",
+      "demo_title": "Permission Set Group Bulk Safe 할당 서비스 (UserAccessAssignmentService)",
+      "demo_type": "Apex Classes + Test",
+      "sample_dir": "salesforce-samples/user-access-policies-salescloud-servicecloud",
+      "target_org": "AgentForce My",
+      "components": [
+        {
+          "type": "ApexClass",
+          "name": "UserAccessAssignmentService",
+          "file": "classes/UserAccessAssignmentService.cls"
+        },
+        {
+          "type": "ApexClass",
+          "name": "UserAccessAssignmentServiceTest",
+          "file": "classes/UserAccessAssignmentServiceTest.cls"
+        }
+      ],
+      "status": "deployed",
+      "deployed_at": "2026-12-11 15:06:41 +0900"
     }
   }
 }
