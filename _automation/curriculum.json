@@ -95,7 +95,9 @@
       "CustomEvent 버블링(bubbles, composed) 옵션의 Shadow DOM 경계 동작 원리",
       "DOM 트리가 분리된 컴포넌트 간 통신을 위한 Lightning Message Service(LMS) 구현 및 구독 해제(Unsubscribe) 메모리 누수 방지"
     ],
-    "completed": false
+    "completed": true,
+    "completed_at": "2026-12-10 22:02:25 +0900",
+    "post_file": "_posts/2026-12-10-salesforce-lwc-communication-patterns-lms-pubsub.md"
   },
   {
     "id": "sf-lwc-02",
