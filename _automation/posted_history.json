@@ -1,8 +1,9 @@
 {
-  "last_track": "b",
+  "last_track": "a",
   "posted_urls": [
     "https://developer.salesforce.com/blogs/2026/11/bring-salesforce-developer-docs-into-your-ai-tools",
-    "https://developer.salesforce.com/blogs/2026/11/headless-development-with-metadata-visualizer-and-live-preview"
+    "https://developer.salesforce.com/blogs/2026/11/headless-development-with-metadata-visualizer-and-live-preview",
+    "https://developer.salesforce.com/blogs/2026/12/design-agents-for-ai-skills-in-coworker"
   ],
   "history": [
     {
@@ -75,6 +76,14 @@
       "title": "User Access Policies 심층 분석과 알아두면 유용한 Sales/Service Cloud 핵심 기능 3선",
       "file": "_posts/2026-12-10-user-access-policies-salescloud-servicecloud.md",
       "source_url": null,
+      "curriculum_id": null
+    },
+    {
+      "date": "2026-12-12 22:42:37 +0900",
+      "track": "Track A (최신 아티클 큐레이션 - Salesforce Developers Blog)",
+      "title": "Agentforce Coworker AI Skill과 전용 에이전트 연동: Apex·Flow 오케스트레이션 아키텍처",
+      "file": "_posts/2026-12-12-design-agents-for-ai-skills-in-coworker.md",
+      "source_url": "https://developer.salesforce.com/blogs/2026/12/design-agents-for-ai-skills-in-coworker",
       "curriculum_id": null
     }
   ]
