@@ -1,8 +1,9 @@
 {
-  "last_track": "b",
+  "last_track": "a",
   "posted_urls": [
     "https://developer.salesforce.com/blogs/2026/11/bring-salesforce-developer-docs-into-your-ai-tools",
-    "https://developer.salesforce.com/blogs/2026/11/headless-development-with-metadata-visualizer-and-live-preview"
+    "https://developer.salesforce.com/blogs/2026/11/headless-development-with-metadata-visualizer-and-live-preview",
+    "https://developer.salesforce.com/blogs/2026/12/whats-new-in-agent-script-for-winter-27"
   ],
   "history": [
     {
@@ -75,6 +76,14 @@
       "title": "User Access Policies 심층 분석과 알아두면 유용한 Sales/Service Cloud 핵심 기능 3선",
       "file": "_posts/2026-12-10-user-access-policies-salescloud-servicecloud.md",
       "source_url": null,
+      "curriculum_id": null
+    },
+    {
+      "date": "2026-12-16 03:22:10 +0900",
+      "track": "Track A (최신 아티클 큐레이션 - Salesforce Developers Blog)",
+      "title": "Salesforce Agent Script Winter ’27 주요 업데이트: 안전성 분류 튜닝과 리트리버 액션 실무 가이드",
+      "file": "_posts/2026-12-16-what-s-new-in-agent-script-for-winter.md",
+      "source_url": "https://developer.salesforce.com/blogs/2026/12/whats-new-in-agent-script-for-winter-27",
       "curriculum_id": null
     }
   ]
