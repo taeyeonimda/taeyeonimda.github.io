@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - master
     paths-ignore:
       - .gitignore
       - README.md
@@ -12,11 +11,6 @@ on:
       - AI_BLOG_AUTOMATION_PLAN.md
       - "salesforce-samples/**"
       - ".github/workflows/sf_org_deploy.yml"
-  pull_request_target:
-    types: [opened, synchronize, reopened, closed]
-    branches:
-      - main
-      - master
 
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
@@ -135,21 +129,22 @@ jobs:
             fi
           }
 
-          # 2. PR 이벤트 처리 (닫힘/병합 시 삭제, 수정/오픈 시 재빌드)
-          if [ "${EVENT_NAME}" = "pull_request_target" ]; then
-            if [ "${PR_ACTION}" = "closed" ]; then
-              echo "[Preview] Cleaning up closed/merged PR #${PR_NUMBER}..."
-              rm -rf "${PREVIEW_REPO}/pr-preview/pr-${PR_NUMBER}"
-            elif [ "${PR_HEAD_REPO}" = "${GITHUB_REPOSITORY}" ]; then
-              cd "${GITHUB_WORKSPACE}"
-              git fetch origin "${PR_HEAD_SHA}"
-              build_and_store_pr "${PR_NUMBER}" "${PR_HEAD_SHA}" "true"
-            fi
-          fi
-
-          # 3. 이미 열려 있는 동일 저장소 PR 중 아직 프리뷰가 없는 항목 자동 생성 (기존 오픈된 PR 지원)
+          # 2. 현재 열려 있는 동일 저장소 PR 목록 조회
           cd "${GITHUB_WORKSPACE}"
           OPEN_PRS=$(gh pr list --state open --json number,headRefName,isCrossRepository --jq '.[] | select(.isCrossRepository == false) | "\(.number) \(.headRefName)"' || true)
+          OPEN_PR_NUMS=$(printf "%s\n" "${OPEN_PRS}" | awk '{print $1}' | grep -E '^[0-9]+$' || true)
+
+          # 2-1. 이미 닫히거나 병합된 PR의 임시 프리뷰 폴더 자동 정리
+          for dir in "${PREVIEW_REPO}"/pr-preview/pr-*; do
+            [ -d "${dir}" ] || continue
+            dir_num=$(basename "${dir}" | sed 's/^pr-//')
+            if ! printf "%s\n" "${OPEN_PR_NUMS}" | grep -qx "${dir_num}"; then
+              echo "[Preview] Cleaning up closed/merged PR #${dir_num}..."
+              rm -rf "${dir}"
+            fi
+          done
+
+          # 3. 열려 있는 동일 저장소 PR 중 아직 프리뷰가 없는 항목 자동 생성
           if [ -n "${OPEN_PRS}" ]; then
             while read -r open_num open_branch; do
               [ -z "${open_num}" ] && continue
