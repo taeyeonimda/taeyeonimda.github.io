@@ -140,6 +140,13 @@
       ],
       "status": "deployed",
       "deployed_at": "2026-12-11 15:12:28 +0900"
+    },
+    "_posts/2026-12-16-what-s-new-in-agent-script-for-winter.md": {
+      "title": "Salesforce Agent Script Winter ’27 주요 업데이트: 안전성 분류 튜닝과 리트리버 액션 실무 가이드",
+      "slug": "what-s-new-in-agent-script-for-winter",
+      "status": "skipped",
+      "reason": "포스트 본문은 Agentforce의 Agent Script(YAML 명세) 및 CLI 명령어 관련 기능 소개 글이며, 실제 Org에 배포 가능한 LWC, Aura, Apex 구현 코드가 포함되어 있지 않습니다.",
+      "checked_at": "2026-12-16 17:28:52 +0900"
     }
   }
 }
