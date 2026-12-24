@@ -120,7 +120,9 @@
       "사용자 이벤트(버튼 클릭, 동적 파라미터) 기반 처리에서 Imperative Apex 호출과 async/await 에러 핸들링 표준 패턴",
       " 대량 데이터 테이블(lightning-datatable) 렌더링 최적화 기법"
     ],
-    "completed": false
+    "completed": true,
+    "completed_at": "2026-12-24 13:54:40 +0900",
+    "post_file": "_posts/2026-12-24-salesforce-lwc-wire-service-vs-imperative-apex-caching.md"
   },
   {
     "id": "sf-arch-01",
