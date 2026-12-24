@@ -147,6 +147,38 @@
       "status": "skipped",
       "reason": "포스트 본문은 Agentforce의 Agent Script(YAML 명세) 및 CLI 명령어 관련 기능 소개 글이며, 실제 Org에 배포 가능한 LWC, Aura, Apex 구현 코드가 포함되어 있지 않습니다.",
       "checked_at": "2026-12-16 17:28:52 +0900"
+    },
+    "_posts/2026-12-24-salesforce-lwc-wire-service-vs-imperative-apex-caching.md": {
+      "title": "LWC 데이터 바인딩 심층 분석: @wire 서비스 vs Imperative Apex와 refreshApex 캐시 전략",
+      "slug": "salesforce-lwc-wire-service-vs-imperative-apex-caching",
+      "demo_title": "LWC @wire 캐싱 및 refreshApex / Imperative Apex 실습 예제",
+      "demo_type": "LWC + Apex Controller",
+      "sample_dir": "salesforce-samples/salesforce-lwc-wire-service-vs-imperative-apex-caching",
+      "target_org": "AgentForce My",
+      "components": [
+        {
+          "type": "ApexClass",
+          "name": "OpportunityController",
+          "file": "classes/OpportunityController.cls"
+        },
+        {
+          "type": "ApexClass",
+          "name": "OpportunityService",
+          "file": "classes/OpportunityService.cls"
+        },
+        {
+          "type": "LightningComponentBundle",
+          "name": "goodRefreshExample",
+          "file": "lwc/goodRefreshExample"
+        },
+        {
+          "type": "LightningComponentBundle",
+          "name": "imperativeActionHandler",
+          "file": "lwc/imperativeActionHandler"
+        }
+      ],
+      "status": "deployed",
+      "deployed_at": "2026-12-24 16:23:55 +0900"
     }
   }
 }

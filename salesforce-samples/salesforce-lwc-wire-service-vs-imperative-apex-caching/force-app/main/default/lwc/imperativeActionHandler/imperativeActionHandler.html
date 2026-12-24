@@ -1,0 +1,10 @@
+<template>
+    <lightning-card title="Blog: Imperative Action Handler" icon-name="standard:action">
+        <div class="slds-var-m-around_medium">
+            <template if:true={isLoading}>
+                <lightning-spinner alternative-text="Loading"></lightning-spinner>
+            </template>
+            <lightning-button label="Promote Stage to Closed Won" data-stage="Closed Won" onclick={handleStagePromotion} variant="brand"></lightning-button>
+        </div>
+    </lightning-card>
+</template>

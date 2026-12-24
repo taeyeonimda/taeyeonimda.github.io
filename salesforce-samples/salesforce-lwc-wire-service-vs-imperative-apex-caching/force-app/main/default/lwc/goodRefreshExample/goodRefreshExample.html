@@ -1,0 +1,19 @@
+<template>
+    <lightning-card title="Blog: Good Refresh Example" icon-name="standard:opportunity">
+        <div class="slds-var-m-around_medium">
+            <template if:true={isLoading}>
+                <lightning-spinner alternative-text="Loading"></lightning-spinner>
+            </template>
+            <lightning-button label="Refresh Apex Data" onclick={handleDataChangeComplete} variant="brand" class="slds-var-m-bottom_small"></lightning-button>
+            <template if:true={opps.length}>
+                <div class="slds-var-m-top_small">
+                    <template for:each={opps} for:item="opp">
+                        <div key={opp.Id} class="slds-box slds-box_x-small slds-var-m-bottom_x-small">
+                            <p><strong>{opp.Name}</strong> - {opp.StageName} ({opp.Amount})</p>
+                        </div>
+                    </template>
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+</template>
