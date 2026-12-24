@@ -1,5 +1,5 @@
 {
-  "last_track": "a",
+  "last_track": "b",
   "posted_urls": [
     "https://developer.salesforce.com/blogs/2026/11/bring-salesforce-developer-docs-into-your-ai-tools",
     "https://developer.salesforce.com/blogs/2026/11/headless-development-with-metadata-visualizer-and-live-preview",
@@ -85,6 +85,14 @@
       "file": "_posts/2026-12-16-what-s-new-in-agent-script-for-winter.md",
       "source_url": "https://developer.salesforce.com/blogs/2026/12/whats-new-in-agent-script-for-winter-27",
       "curriculum_id": null
+    },
+    {
+      "date": "2026-12-24 13:54:40 +0900",
+      "track": "Track B (커리큘럼 시리즈 - 실전 LWC (Lightning Web Components) 마스터리 #2)",
+      "title": "LWC 데이터 바인딩 심층 분석: @wire 서비스 vs Imperative Apex와 refreshApex 캐시 전략",
+      "file": "_posts/2026-12-24-salesforce-lwc-wire-service-vs-imperative-apex-caching.md",
+      "source_url": null,
+      "curriculum_id": "sf-lwc-02"
     }
   ]
 }
