@@ -1,9 +1,10 @@
 {
-  "last_track": "b",
+  "last_track": "a",
   "posted_urls": [
     "https://developer.salesforce.com/blogs/2026/11/bring-salesforce-developer-docs-into-your-ai-tools",
     "https://developer.salesforce.com/blogs/2026/11/headless-development-with-metadata-visualizer-and-live-preview",
-    "https://developer.salesforce.com/blogs/2026/12/whats-new-in-agent-script-for-winter-27"
+    "https://developer.salesforce.com/blogs/2026/12/whats-new-in-agent-script-for-winter-27",
+    "https://developer.salesforce.com/blogs/2026/12/safer-ai-agents-with-mcp-identity-access-and-tracing"
   ],
   "history": [
     {
@@ -93,6 +94,14 @@
       "file": "_posts/2026-12-24-salesforce-lwc-wire-service-vs-imperative-apex-caching.md",
       "source_url": null,
       "curriculum_id": "sf-lwc-02"
+    },
+    {
+      "date": "2026-12-26 13:38:36 +0900",
+      "track": "Track A (최신 아티클 큐레이션 - Salesforce Developers Blog)",
+      "title": "Salesforce Hosted MCP vs REST API: Agent Identity와 Access로 안전한 AI 에이전트 구축하기",
+      "file": "_posts/2026-12-26-safer-ai-agents-with-mcp-identity-access-and.md",
+      "source_url": "https://developer.salesforce.com/blogs/2026/12/safer-ai-agents-with-mcp-identity-access-and-tracing",
+      "curriculum_id": null
     }
   ]
 }
