@@ -179,6 +179,63 @@
       ],
       "status": "deployed",
       "deployed_at": "2026-12-24 16:23:55 +0900"
+    },
+    "_posts/2026-12-28-slack-claude-code-salesforce-aiforce.md": {
+      "title": "Slack · Claude Code · Salesforce 연동: MCP와 Pub/Sub API를 활용한 실무 AI 에이전트 구축 가이드",
+      "slug": "slack-claude-code-salesforce-aiforce",
+      "demo_title": "Slack Claude Code 연동을 위한 Task Request Trigger 및 Platform Event",
+      "demo_type": "Apex Trigger + Custom Object + Platform Event",
+      "sample_dir": "salesforce-samples/slack-claude-code-salesforce-aiforce",
+      "target_org": "AgentForce My",
+      "components": [
+        {
+          "type": "CustomField",
+          "name": "Request_Assigned__e.Assignee_Id__c",
+          "file": "objects/Request_Assigned__e.object"
+        },
+        {
+          "type": "CustomField",
+          "name": "Request_Assigned__e.Request_Id__c",
+          "file": "objects/Request_Assigned__e.object"
+        },
+        {
+          "type": "CustomField",
+          "name": "Request_Assigned__e.Slack_Thread_Ts__c",
+          "file": "objects/Request_Assigned__e.object"
+        },
+        {
+          "type": "CustomField",
+          "name": "Request_Assigned__e.Subject__c",
+          "file": "objects/Request_Assigned__e.object"
+        },
+        {
+          "type": "CustomField",
+          "name": "Task_Request__c.Assignee__c",
+          "file": "objects/Task_Request__c.object"
+        },
+        {
+          "type": "CustomField",
+          "name": "Task_Request__c.Slack_Thread_Ts__c",
+          "file": "objects/Task_Request__c.object"
+        },
+        {
+          "type": "ApexTrigger",
+          "name": "TaskRequestTrigger",
+          "file": "triggers/TaskRequestTrigger.trigger"
+        },
+        {
+          "type": "CustomObject",
+          "name": "Request_Assigned__e",
+          "file": "objects/Request_Assigned__e.object"
+        },
+        {
+          "type": "CustomObject",
+          "name": "Task_Request__c",
+          "file": "objects/Task_Request__c.object"
+        }
+      ],
+      "status": "deployed",
+      "deployed_at": "2026-12-28 17:32:09 +0900"
     }
   }
 }
