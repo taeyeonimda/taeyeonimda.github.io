@@ -236,6 +236,23 @@
       ],
       "status": "deployed",
       "deployed_at": "2026-12-28 17:32:09 +0900"
+    },
+    "_posts/2026-12-27-safer-ai-agents-with-mcp-identity-access-and.md": {
+      "title": "Salesforce Hosted MCP vs REST API: 안전한 AI 에이전트 연동 아키텍처와 보안 거버넌스",
+      "slug": "safer-ai-agents-with-mcp-identity-access-and",
+      "demo_title": "Agentforce 및 AI 에이전트 연동용 Case 에스컬레이션 Invocable Action",
+      "demo_type": "Apex Invocable Action",
+      "sample_dir": "salesforce-samples/safer-ai-agents-with-mcp-identity-access-and",
+      "target_org": "AgentForce My",
+      "components": [
+        {
+          "type": "ApexClass",
+          "name": "EscalateCaseAction",
+          "file": "classes/EscalateCaseAction.cls"
+        }
+      ],
+      "status": "deployed",
+      "deployed_at": "2026-12-28 17:54:05 +0900"
     }
   }
 }
