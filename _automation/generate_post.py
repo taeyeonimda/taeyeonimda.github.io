@@ -10,6 +10,7 @@ import datetime
 import json
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -110,9 +111,37 @@ def fetch_article_body(url: str) -> str:
         return ""
 
 
-def select_track_a_article(history: Dict[str, Any]) -> Optional[Dict[str, str]]:
+def get_in_progress_slugs() -> set:
+    """이미 열려 있는 ai-post/* 원격 브랜치 및 _posts 폴더의 슬러그 목록을 수집해 중복 생성을 방지합니다."""
+    slugs = set()
+    if POSTS_DIR.exists():
+        for p in POSTS_DIR.glob("*.md"):
+            slugs.add(re.sub(r"^\d{4}-\d{2}-\d{2}-", "", p.stem))
+    try:
+        proc = subprocess.run(
+            ["git", "branch", "-r", "--list", "origin/ai-post/*"],
+            cwd=str(REPO_ROOT),
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        if proc.returncode == 0:
+            for line in proc.stdout.splitlines():
+                branch = line.strip()
+                if "origin/ai-post/" in branch:
+                    slugs.add(branch.split("origin/ai-post/", 1)[1].strip())
+    except Exception as exc:
+        print(f"[WARN] 원격 ai-post/* 브랜치 조회 생략: {exc}")
+    return slugs
+
+
+def select_track_a_article(
+    history: Dict[str, Any],
+    skip_slugs: Optional[set] = None,
+) -> Optional[Dict[str, str]]:
     """RSS 피드를 순회하며 아직 포스팅하지 않은 최신 아티클 1개를 선택합니다."""
     posted_urls = set(history.get("posted_urls", []))
+    skip_slugs = skip_slugs or set()
 
     for feed_info in RSS_FEEDS:
         feed_url = feed_info["url"]
@@ -123,6 +152,9 @@ def select_track_a_article(history: Dict[str, Any]) -> Optional[Dict[str, str]]:
                 link = entry.get("link", "").strip()
                 title = entry.get("title", "").strip()
                 if not link or not title or link in posted_urls:
+                    continue
+                if make_slug(title, "tech-curation") in skip_slugs:
+                    print(f"[Track A] 이미 진행 중/게시된 슬러그 건너뜀: {title}")
                     continue
 
                 summary_html = entry.get("summary", "") or entry.get("description", "")
@@ -153,11 +185,22 @@ def select_track_a_article(history: Dict[str, Any]) -> Optional[Dict[str, str]]:
     return None
 
 
-def select_track_b_item(curriculum: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
-    """curriculum.json에서 아직 완료되지 않은(completed == False) 첫 번째 주제를 선택합니다."""
+def select_track_b_item(
+    curriculum: List[Dict[str, Any]],
+    skip_slugs: Optional[set] = None,
+) -> Optional[Dict[str, Any]]:
+    """curriculum.json에서 아직 완료되지 않고 진행 중 PR도 없는 첫 번째 주제를 선택합니다."""
+    skip_slugs = skip_slugs or set()
     for item in curriculum:
-        if not item.get("completed", False):
-            return item
+        if item.get("completed", False):
+            continue
+        item_slug = item.get("slug") or make_slug(
+            item.get("title", ""), f"series-{item.get('id', 'post')}"
+        )
+        if item_slug in skip_slugs:
+            print(f"[Track B] 이미 진행 중/게시된 커리큘럼 건너뜀: {item_slug}")
+            continue
+        return item
     return None
 
 
@@ -426,6 +469,11 @@ def main() -> int:
         default=os.environ.get("GEMINI_MODEL", "gemini-3.1-pro-preview"),
         help="우선 사용할 Gemini 모델명 (기본값: gemini-3.1-pro-preview, 한도 초과 시 gemini-3.0-flash 등으로 자동 폴백)",
     )
+    parser.add_argument(
+        "--no-state-update",
+        action="store_true",
+        help="PR 충돌 방지를 위해 posted_history.json / curriculum.json을 수정하지 않고 Merge 시점에 동기화하도록 위임",
+    )
     args = parser.parse_args()
 
     now_kst = datetime.datetime.now(KST)
@@ -434,6 +482,7 @@ def main() -> int:
 
     history = load_json(HISTORY_PATH, {"last_track": "b", "posted_urls": [], "history": []})
     curriculum = load_json(CURRICULUM_PATH, [])
+    in_progress_slugs = get_in_progress_slugs()
 
     # 트랙 결정
     track = args.track.lower().replace("track_", "")
@@ -470,16 +519,16 @@ def main() -> int:
         prompt = build_track_b_prompt(custom_item, date_str)
     else:
         if track == "a":
-            selected_article = select_track_a_article(history)
+            selected_article = select_track_a_article(history, in_progress_slugs)
             if not selected_article:
                 print("[INFO] 새로운 RSS 아티클을 찾지 못해 Track B(커리큘럼 연재)로 자동 전환합니다.")
                 track = "b"
 
         if track == "b":
-            selected_curriculum = select_track_b_item(curriculum)
+            selected_curriculum = select_track_b_item(curriculum, in_progress_slugs)
             if not selected_curriculum and not selected_article:
                 print("[INFO] 남은 커리큘럼이 없어 Track A(RSS 아티클) 탐색을 시도합니다.")
-                selected_article = select_track_a_article(history)
+                selected_article = select_track_a_article(history, in_progress_slugs)
                 if selected_article:
                     track = "a"
 
@@ -542,31 +591,45 @@ def main() -> int:
         filename = f"{date_prefix}-{slug_hint}-{now_kst.strftime('%H%M%S')}.md"
         target_path = target_dir / filename
 
-    target_path.write_text(final_markdown, encoding="utf-8")
+    meta_payload = json.dumps(
+        {
+            "track_key": track,
+            "track": track_label,
+            "source_url": selected_article["url"] if selected_article else None,
+            "curriculum_id": selected_curriculum.get("id") if selected_curriculum else None,
+        },
+        ensure_ascii=False,
+    )
+    final_markdown_with_meta = final_markdown.rstrip() + f"\n\n<!-- automation-meta: {meta_payload} -->\n"
+
+    target_path.write_text(final_markdown_with_meta, encoding="utf-8")
     rel_path = target_path.relative_to(REPO_ROOT).as_posix()
     print(f"[완료] 포스트 파일 생성됨: {rel_path}")
 
-    # 상태 파일 업데이트
-    history["last_track"] = track
-    if selected_article:
-        history.setdefault("posted_urls", []).append(selected_article["url"])
-    history.setdefault("history", []).append(
-        {
-            "date": date_str,
-            "track": track_label,
-            "title": final_title,
-            "file": rel_path,
-            "source_url": selected_article["url"] if selected_article else None,
-            "curriculum_id": selected_curriculum.get("id") if selected_curriculum else None,
-        }
-    )
-    save_json(HISTORY_PATH, history)
+    # 상태 파일 업데이트 (PR 모드에서는 충돌 방지를 위해 Merge 시점에 자동 동기화)
+    if args.no_state_update:
+        print("[INFO] --no-state-update 활성화: posted_history.json / curriculum.json은 main Merge 시 자동 반영됩니다.")
+    else:
+        history["last_track"] = track
+        if selected_article:
+            history.setdefault("posted_urls", []).append(selected_article["url"])
+        history.setdefault("history", []).append(
+            {
+                "date": date_str,
+                "track": track_label,
+                "title": final_title,
+                "file": rel_path,
+                "source_url": selected_article["url"] if selected_article else None,
+                "curriculum_id": selected_curriculum.get("id") if selected_curriculum else None,
+            }
+        )
+        save_json(HISTORY_PATH, history)
 
-    if selected_curriculum:
-        selected_curriculum["completed"] = True
-        selected_curriculum["completed_at"] = date_str
-        selected_curriculum["post_file"] = rel_path
-        save_json(CURRICULUM_PATH, curriculum)
+        if selected_curriculum:
+            selected_curriculum["completed"] = True
+            selected_curriculum["completed_at"] = date_str
+            selected_curriculum["post_file"] = rel_path
+            save_json(CURRICULUM_PATH, curriculum)
 
     # PR 본문 및 GitHub Step Summary용 요약 마크다운 작성
     preview_lines = final_markdown.splitlines()[:45]

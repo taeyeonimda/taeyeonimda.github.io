@@ -64,11 +64,16 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TRACK_INPUT: ${{ inputs.track || 'auto' }}
           TOPIC_INPUT: ${{ inputs.custom_topic || '' }}
+          PUBLISH_MODE: ${{ inputs.publish_mode || 'pr' }}
         run: |
+          STATE_FLAG=""
+          if [ "$PUBLISH_MODE" = "pr" ]; then
+            STATE_FLAG="--no-state-update"
+          fi
           if [ -n "$TOPIC_INPUT" ]; then
-            python _automation/generate_post.py --track "$TRACK_INPUT" --topic "$TOPIC_INPUT"
+            python _automation/generate_post.py --track "$TRACK_INPUT" --topic "$TOPIC_INPUT" $STATE_FLAG
           else
-            python _automation/generate_post.py --track "$TRACK_INPUT"
+            python _automation/generate_post.py --track "$TRACK_INPUT" $STATE_FLAG
           fi
 
       # [기본 모드: PR 검수 방식] 새 브랜치에 커밋하고 Pull Request 생성

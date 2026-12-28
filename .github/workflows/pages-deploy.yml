@@ -10,6 +10,7 @@ on:
       - LICENSE
       - AI_BLOG_AUTOMATION_PLAN.md
       - "salesforce-samples/**"
+      - "_automation/**"
       - ".github/workflows/sf_org_deploy.yml"
 
   # Allows you to run this workflow manually from the Actions tab

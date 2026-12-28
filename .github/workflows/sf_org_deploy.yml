@@ -159,17 +159,18 @@ jobs:
 
             echo "감지된 변경 포스트:"
             echo "$CHANGED_POSTS"
+            python _automation/sync_post_metadata.py --changed-files "$CHANGED_POSTS"
             python _automation/deploy_sf_demo.py --changed-files "$CHANGED_POSTS" $FORCE_FLAG
           fi
 
-      - name: Commit Generated Salesforce Samples to Repository
-        if: steps.check_secrets.outputs.ready == 'true' && steps.sf_deploy.outputs.has_changes == 'true'
+      - name: Commit Synced Metadata & Generated Salesforce Samples to Repository
+        if: steps.check_secrets.outputs.ready == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add salesforce-samples/
+          git add salesforce-samples/ _automation/posted_history.json _automation/curriculum.json
           if ! git diff --staged --quiet; then
-            git commit -m "chore(sf-demo): sync AgentForce My sample metadata"
+            git commit -m "chore(automation): sync post history and AgentForce My sample metadata"
             git pull --rebase origin main
             git push origin main
           fi
