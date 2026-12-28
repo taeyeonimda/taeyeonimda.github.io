@@ -4,7 +4,8 @@
     "https://developer.salesforce.com/blogs/2026/11/bring-salesforce-developer-docs-into-your-ai-tools",
     "https://developer.salesforce.com/blogs/2026/11/headless-development-with-metadata-visualizer-and-live-preview",
     "https://developer.salesforce.com/blogs/2026/12/whats-new-in-agent-script-for-winter-27",
-    "https://developer.salesforce.com/blogs/2026/12/safer-ai-agents-with-mcp-identity-access-and-tracing"
+    "https://developer.salesforce.com/blogs/2026/12/safer-ai-agents-with-mcp-identity-access-and-tracing",
+    "https://developer.salesforce.com/blogs/2026/12/jp-request-coordination-agent-with-slack-claude-code-salesforce"
   ],
   "history": [
     {
@@ -101,6 +102,14 @@
       "title": "Salesforce Hosted MCP vs REST API: 안전한 AI 에이전트 연동 아키텍처와 보안 거버넌스",
       "file": "_posts/2026-12-27-safer-ai-agents-with-mcp-identity-access-and.md",
       "source_url": "https://developer.salesforce.com/blogs/2026/12/safer-ai-agents-with-mcp-identity-access-and-tracing",
+      "curriculum_id": null
+    },
+    {
+      "date": "2026-12-28 13:50:26 +0900",
+      "track": "Track A (최신 아티클 큐레이션 - Salesforce Developers Blog)",
+      "title": "Slack · Claude Code · Salesforce 연동: MCP와 Pub/Sub API를 활용한 실무 AI 에이전트 구축 가이드",
+      "file": "_posts/2026-12-28-slack-claude-code-salesforce-aiforce.md",
+      "source_url": "https://developer.salesforce.com/blogs/2026/12/jp-request-coordination-agent-with-slack-claude-code-salesforce",
       "curriculum_id": null
     }
   ]
