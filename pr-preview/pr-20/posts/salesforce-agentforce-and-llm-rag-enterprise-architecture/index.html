@@ -1,0 +1,328 @@
+<!doctype html><html lang="ko-KR" ><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7f7f7"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1b1b1e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="viewport" content="width=device-width, user-scalable=no initial-scale=1, shrink-to-fit=no, viewport-fit=cover" ><meta name="generator" content="Jekyll v4.4.1" /><meta property="og:title" content="엔터프라이즈 AI 에이전트 아키텍처: Salesforce Agentforce와 RAG 기반 실무 설계 - AI &amp; Agent Engineering #1" /><meta property="og:locale" content="ko_KR" /><meta name="description" content="단순 챗봇을 넘어 자율 추론 엔진(Reasoning Engine), Einstein Trust Layer, Apex Action을 결합한 엔터프라이즈 Agentforce 아키텍처 실무 구축 가이드를 다룹니다." /><meta name="twitter:description" property="og:description" content="단순 챗봇을 넘어 자율 추론 엔진(Reasoning Engine), Einstein Trust Layer, Apex Action을 결합한 엔터프라이즈 Agentforce 아키텍처 실무 구축 가이드를 다룹니다." /><link rel="canonical" href="https://taeyeonimda.github.io/pr-preview/pr-20/posts/salesforce-agentforce-and-llm-rag-enterprise-architecture/" /><meta property="og:url" content="https://taeyeonimda.github.io/pr-preview/pr-20/posts/salesforce-agentforce-and-llm-rag-enterprise-architecture/" /><meta property="og:site_name" content="Pragmatic Dev Note" /><meta property="og:type" content="article" /><meta property="article:published_time" content="2027-01-02T13:53:17+09:00" /><meta property="article:modified_time" content="2027-01-02T13:53:17+09:00" /><meta name="twitter:card" content="summary" /><meta name="twitter:title" content="엔터프라이즈 AI 에이전트 아키텍처: Salesforce Agentforce와 RAG 기반 실무 설계 - AI &amp; Agent Engineering #1" /><meta name="twitter:site" content="@" /> <script type="application/ld+json"> {"@context":"https://schema.org","@type":"BlogPosting","dateModified":"2027-01-02T13:53:17+09:00","datePublished":"2027-01-02T13:53:17+09:00","description":"단순 챗봇을 넘어 자율 추론 엔진(Reasoning Engine), Einstein Trust Layer, Apex Action을 결합한 엔터프라이즈 Agentforce 아키텍처 실무 구축 가이드를 다룹니다.","headline":"엔터프라이즈 AI 에이전트 아키텍처: Salesforce Agentforce와 RAG 기반 실무 설계 - AI \u0026amp; Agent Engineering #1","mainEntityOfPage":{"@type":"WebPage","@id":"https://taeyeonimda.github.io/pr-preview/pr-20/posts/salesforce-agentforce-and-llm-rag-enterprise-architecture/"},"url":"https://taeyeonimda.github.io/pr-preview/pr-20/posts/salesforce-agentforce-and-llm-rag-enterprise-architecture/"}</script><title>엔터프라이즈 AI 에이전트 아키텍처: Salesforce Agentforce와 RAG 기반 실무 설계 - AI & Agent Engineering #1 | Pragmatic Dev Note</title><link rel="icon" type="image/png" href="/pr-preview/pr-20/assets/img/favicons/favicon-96x96.png" sizes="96x96"><link rel="icon" type="image/svg+xml" href="/pr-preview/pr-20/assets/img/favicons/favicon.svg"><link rel="shortcut icon" href="/pr-preview/pr-20/assets/img/favicons/favicon.ico"><link rel="apple-touch-icon" sizes="180x180" href="/pr-preview/pr-20/assets/img/favicons/apple-touch-icon.png"><link rel="preconnect" href="https://fonts.googleapis.com" ><link rel="dns-prefetch" href="https://fonts.googleapis.com" ><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="dns-prefetch" href="https://fonts.gstatic.com" ><link rel="preconnect" href="https://cdn.jsdelivr.net" ><link rel="dns-prefetch" href="https://cdn.jsdelivr.net" ><link rel="stylesheet" href="/pr-preview/pr-20/assets/css/jekyll-theme-chirpy.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400&family=Source+Sans+Pro:wght@400;600;700;900&display=swap"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.1.0/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tocbot@4.36.4/dist/tocbot.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/loading-attribute-polyfill@2.1.1/dist/loading-attribute-polyfill.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox@3.3.0/dist/css/glightbox.min.css"> <script src="/pr-preview/pr-20/assets/js/dist/theme.min.js"></script> <script defer src="https://cdn.jsdelivr.net/combine/npm/simple-jekyll-search@1.10.0/dest/simple-jekyll-search.min.js,npm/loading-attribute-polyfill@2.1.1/dist/loading-attribute-polyfill.umd.min.js,npm/glightbox@3.3.0/dist/js/glightbox.min.js,npm/clipboard@2.0.11/dist/clipboard.min.js,npm/dayjs@1.11.18/dayjs.min.js,npm/dayjs@1.11.18/locale/ko.js,npm/dayjs@1.11.18/plugin/relativeTime.js,npm/dayjs@1.11.18/plugin/localizedFormat.js,npm/tocbot@4.36.4/dist/tocbot.min.js,npm/mermaid@11.12.0/dist/mermaid.min.js"></script> <script defer src="/pr-preview/pr-20/assets/js/dist/post.min.js"></script> <script defer src="https://www.googletagmanager.com/gtag/js?id=G-5PPZY9MKN4"></script> <script> document.addEventListener('DOMContentLoaded', () => { window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag('js', new Date()); gtag('config', 'G-5PPZY9MKN4'); }); </script><body><aside aria-label="Sidebar" id="sidebar" class="d-flex flex-column align-items-end"><header class="profile-wrapper"> <a href="/pr-preview/pr-20/" id="avatar" class="rounded-circle"></a> <a class="site-title d-block" href="/pr-preview/pr-20/">Pragmatic Dev Note</a><p class="site-subtitle fst-italic mb-0">Salesforce & IT Engineering Insights</p></header><nav class="flex-column flex-grow-1 w-100 ps-0"><ul class="nav"><li class="nav-item"> <a href="/pr-preview/pr-20/" class="nav-link"> <i class="fa-fw fas fa-home"></i> <span>홈</span> </a><li class="nav-item"> <a href="/pr-preview/pr-20/categories/" class="nav-link"> <i class="fa-fw fas fa-stream"></i> <span>카테고리</span> </a><li class="nav-item"> <a href="/pr-preview/pr-20/tags/" class="nav-link"> <i class="fa-fw fas fa-tags"></i> <span>태그</span> </a><li class="nav-item"> <a href="/pr-preview/pr-20/archives/" class="nav-link"> <i class="fa-fw fas fa-archive"></i> <span>아카이브</span> </a><li class="nav-item"> <a href="/pr-preview/pr-20/tools/" class="nav-link"> <i class="fa-fw fas fa-wrench"></i> <span>TOOLS</span> </a><li class="nav-item"> <a href="/pr-preview/pr-20/about/" class="nav-link"> <i class="fa-fw fas fa-info-circle"></i> <span>정보</span> </a></ul></nav><div class="sidebar-bottom d-flex flex-wrap align-items-center w-100"> <button type="button" class="btn btn-link nav-link" aria-label="Switch Mode" id="mode-toggle"> <i class="fas fa-adjust"></i> </button> <span class="icon-border"></span> <a href="https://github.com/taeyeonimda" aria-label="github" target="_blank" rel="noopener noreferrer" > <i class="fab fa-github"></i> </a> <a href="/pr-preview/pr-20/feed.xml" aria-label="rss" > <i class="fas fa-rss"></i> </a></div></aside><div id="main-wrapper" class="d-flex justify-content-center"><div class="container d-flex flex-column px-xxl-5"><header id="topbar-wrapper" class="flex-shrink-0" aria-label="Top Bar"><div id="topbar" class="d-flex align-items-center justify-content-between px-lg-3 h-100" ><nav id="breadcrumb" aria-label="Breadcrumb"> <span> <a href="/pr-preview/pr-20/">홈</a> </span> <span>엔터프라이즈 AI 에이전트 아키텍처: Salesforce Agentforce와 RAG 기반 실무 설계 - AI & Agent Engineering #1</span></nav><button type="button" id="sidebar-trigger" class="btn btn-link" aria-label="Sidebar"> <i class="fas fa-bars fa-fw"></i> </button><div id="topbar-title"> 포스트</div><button type="button" id="search-trigger" class="btn btn-link" aria-label="Search"> <i class="fas fa-search fa-fw"></i> </button> <search id="search" class="align-items-center ms-3 ms-lg-0"> <i class="fas fa-search fa-fw"></i> <input class="form-control" id="search-input" type="search" aria-label="search" autocomplete="off" placeholder="검색..." > </search> <button type="button" class="btn btn-link text-decoration-none" id="search-cancel">취소</button></div></header><div class="row flex-grow-1"><main aria-label="Main Content" class="col-12 col-lg-11 col-xl-9 px-md-4"><article class="px-1" data-toc="true"><header><h1 data-toc-skip>엔터프라이즈 AI 에이전트 아키텍처: Salesforce Agentforce와 RAG 기반 실무 설계 - AI & Agent Engineering #1</h1><p class="post-desc fw-light mb-4">단순 챗봇을 넘어 자율 추론 엔진(Reasoning Engine), Einstein Trust Layer, Apex Action을 결합한 엔터프라이즈 Agentforce 아키텍처 실무 구축 가이드를 다룹니다.</p><div class="post-meta text-muted"> <span> 게시 <time data-ts="1798865597" data-df="YYYY/MM/DD" data-bs-toggle="tooltip" data-bs-placement="bottom" > 2027/01/02 </time> </span><div class="d-flex justify-content-between"> <span> By <em> <a href="https://github.com/taeyeonimda">Pragmatic Dev</a> </em> </span><div> <span class="readtime" data-bs-toggle="tooltip" data-bs-placement="bottom" title="3422 단어" > <em>19 분</em>읽는 시간</span></div></div></div></header><div id="toc-bar" class="d-flex align-items-center justify-content-between invisible"> <span class="label text-truncate">엔터프라이즈 AI 에이전트 아키텍처: Salesforce Agentforce와 RAG 기반 실무 설계 - AI & Agent Engineering #1</span> <button type="button" class="toc-trigger btn me-1"> <i class="fa-solid fa-list-ul fa-fw"></i> </button></div><button id="toc-solo-trigger" type="button" class="toc-trigger btn btn-outline-secondary btn-sm"> <span class="label ps-2 pe-1">바로가기</span> <i class="fa-solid fa-angle-right fa-fw"></i> </button> <dialog id="toc-popup" class="p-0"><div class="header d-flex flex-row align-items-center justify-content-between"><div class="label text-truncate py-2 ms-4">엔터프라이즈 AI 에이전트 아키텍처: Salesforce Agentforce와 RAG 기반 실무 설계 - AI & Agent Engineering #1</div><button id="toc-popup-close" type="button" class="btn mx-1 my-1 opacity-75"> <i class="fas fa-close"></i> </button></div><div id="toc-popup-content" class="px-4 py-3 pb-4"></div></dialog><div class="content"><p>고객 지원 센터 인입 건을 줄이기 위해 기존 Einstein Bots(룰 기반)나 단순 OpenAI API 연동 챗봇을 도입했던 기업들이 공통적으로 마주하는 벽이 있습니다.</p><p>사용자가 조금만 문맥을 비틀어 질문해도 “이해하지 못했습니다”를 반복하거나, 외부 LLM과 단순 연동한 탓에 고객의 결제 정보나 주민번호(PII)가 외부 모델 학습 풀로 유출될 위험에 노출되는 문제입니다. 더 심각한 것은 LLM이 그럴듯하게 답변을 생성(Hallucination)했으나, 정작 CRM 시스템 내부에서 주문 취소나 환불 같은 실제 비즈니스 트랜잭션은 단 하나도 처리하지 못해 결국 상담원이 재작업을 해야 한다는 점입니다.</p><p>엔터프라이즈 환경에서 필요한 것은 ‘말을 잘하는 챗봇’이 아니라, <strong>기업 데이터 보안 경계 내에서 의도를 추론하고 비즈니스 액션(Action)까지 안전하게 완결하는 자율형 AI 에이전트</strong>입니다. Salesforce Agentforce(구 Einstein 1 Studio 기반 에이전트)의 아키텍처와 RAG(검색 증강 생성) 패턴을 실무 관점에서 어떻게 설계해야 하는지 구체적으로 살펴보겠습니다.</p><hr /><h2 id="1-단순-챗봇-vs-자율형-ai-에이전트agentforce의-아키텍처-차이"><span class="me-2">1. 단순 챗봇 vs 자율형 AI 에이전트(Agentforce)의 아키텍처 차이</span><a href="#1-단순-챗봇-vs-자율형-ai-에이전트agentforce의-아키텍처-차이" class="anchor text-muted"><i class="fas fa-hashtag"></i></a></h2><p>기존 챗봇은 사용자의 입력을 정해진 트리(Tree) 구조나 정규식, Intent 분류 모델에 매핑하는 방식이었습니다. 반면 Agentforce는 대규모 언어 모델을 <strong>추론 엔진(Reasoning Engine)</strong>으로 사용하며, ‘Topic’과 ‘Action’이라는 빌딩 블록을 동적으로 조합해 실행 계획(Plan)을 수립합니다.</p><pre><code class="language-mermaid">flowchart TB
+    subgraph Client["고객 채널 (Web / Mobile / Slack)"]
+        UserQuery["고객 발화: '어제 주문한 건 배송지 변경해 줘'"]
+    end
+
+    subgraph AgentforceCore["Agentforce Reasoning Engine"]
+        TopicClassifier["1. Topic 분류 (Order Management Topic)"]
+        Planner["2. 추론 및 실행 계획 수립 (ReAct Pattern)"]
+        ActionResolver["3. Action 매핑 (Apex / Flow / Prompt)"]
+    end
+
+    subgraph TrustLayer["Einstein 1 Trust Layer"]
+        DataMasking["데이터 마스킹 (PII 보호)"]
+        Grounding["Data Cloud Vector Search (RAG)"]
+        ZeroRetention["Zero Retention &amp; Toxicity 감지"]
+    end
+
+    subgraph CoreCRM["Enterprise Platform"]
+        ApexAction["Apex Action (@InvocableMethod)"]
+        FlowEngine["Autolaunched Flow"]
+        DB[(Salesforce DB)]
+    end
+
+    UserQuery --&gt; TopicClassifier
+    TopicClassifier --&gt; Planner
+    Planner &lt;--&gt; TrustLayer
+    Planner --&gt; ActionResolver
+    ActionResolver --&gt; ApexAction
+    ActionResolver --&gt; FlowEngine
+    ApexAction --&gt; DB
+    FlowEngine --&gt; DB
+</code></pre><h3 id="핵심-구성-요소"><span class="me-2">핵심 구성 요소</span><a href="#핵심-구성-요소" class="anchor text-muted"><i class="fas fa-hashtag"></i></a></h3><ul><li><strong>Topic(주제)</strong>: 에이전트가 담당할 도메인 경계입니다. 예컨대 ‘주문 관리’, ‘기술 지원’, ‘결제 문의’ 등으로 나누며, 에이전트가 어떤 범위 내에서 동작해야 하는지 지침(Instruction)을 정의합니다.<li><strong>Action(액션)</strong>: 추론 엔진이 호출할 수 있는 구체적인 도구(Tool)입니다. Apex 클래스, Flow, Prompt Template 등이 액션으로 등록됩니다.<li><strong>Reasoning Engine(추론 엔진)</strong>: LLM이 사용자의 요구사항을 분석하고, 필요한 데이터가 무엇인지 판단한 뒤 적절한 액션을 호출하고 결과를 받아 최종 답변을 구성하는 <strong>ReAct(Reasoning + Acting)</strong> 루프를 제어합니다.</ul><hr /><h2 id="2-einstein-trust-layer-데이터-보안과-제로-리텐션zero-retention"><span class="me-2">2. Einstein Trust Layer: 데이터 보안과 제로 리텐션(Zero Retention)</span><a href="#2-einstein-trust-layer-데이터-보안과-제로-리텐션zero-retention" class="anchor text-muted"><i class="fas fa-hashtag"></i></a></h2><p>엔터프라이즈에서 퍼블릭 LLM을 쓸 때 가장 치명적인 문제는 컴플라이언스 위반입니다. Agentforce 아키텍처의 중심에는 <strong>Einstein Trust Layer</strong>가 위치하며, 프롬프트가 LLM으로 전송되기 전과 후에 필수 보안 필터링을 수행합니다.</p><ol><li><strong>데이터 마스킹(Data Masking)</strong>: 프롬프트에 포함된 계좌번호, 이메일, 전화번호 등 개인 식별 정보(PII)를 실시간으로 가명화(Tokenization)합니다.<li><strong>컨텍스트 그라운딩(Context Grounding)</strong>: Data Cloud의 벡터 검색(Vector Database)을 거쳐 정형/비정형 CRM 데이터를 안전하게 인출하여 프롬프트에 주입(RAG)합니다.<li><strong>Zero Retention 협약</strong>: 모델 제공자(OpenAI, Anthropic 등)와 엔터프라이즈 계약을 통해, 전송된 데이터가 LLM 공급자의 서버에 영구 저장되거나 모델 재학습에 일절 사용되지 않음을 보장합니다.<li><strong>유해성 점검(Toxicity Detection) 및 Hallucination 감사 로그</strong>: 생성된 결과물의 유해도 점수를 매기고, 어떤 CRM 데이터를 기반으로 추론했는지 Audit Trail을 남깁니다.</ol><blockquote class="prompt-warning"><p>Trust Layer를 통과하더라도 Apex Action에서 SOQL을 직접 호출할 때 <code class="language-plaintext highlighter-rouge">WITH USER_MODE</code>를 생략하면 해당 사용자의 FLS(Field Level Security) 및 공유 규칙(Sharing Rules)이 무시될 수 있습니다. AI Action 코드베이스에는 반드시 엄격한 권한 제어가 수반되어야 합니다.</p></blockquote><hr /><h2 id="3-에이전트용-action-설계-bad-vs-good-실무-코드-대조"><span class="me-2">3. 에이전트용 Action 설계: Bad vs Good 실무 코드 대조</span><a href="#3-에이전트용-action-설계-bad-vs-good-실무-코드-대조" class="anchor text-muted"><i class="fas fa-hashtag"></i></a></h2><p>추론 엔진이 트리거하는 Action은 LLM에게 파라미터를 입력받고 결과를 돌려주는 API 인터페이스 역할을 합니다. 실무에서 가장 흔히 발생하는 안티 패턴은 <strong>입출력 명세를 모호하게 작성하거나, LLM의 요청에 무제한 DML을 열어두는 구조</strong>입니다.</p><h3 id="안티-패턴-모호한-파라미터와-트랜잭션-위험을-방치한-apex"><span class="me-2">안티 패턴: 모호한 파라미터와 트랜잭션 위험을 방치한 Apex</span><a href="#안티-패턴-모호한-파라미터와-트랜잭션-위험을-방치한-apex" class="anchor text-muted"><i class="fas fa-hashtag"></i></a></h3><div class="language-java highlighter-rouge"><div class="code-header"> <span data-label-text="Java"><i class="fas fa-code fa-fw small"></i></span> <button aria-label="copy" data-title-succeed="복사되었습니다!"><i class="far fa-clipboard"></i></button></div><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+</pre><td class="rouge-code"><pre><span class="c1">// BAD: LLM이 파라미터 용도를 파악하기 어렵고, DML 예외 처리가 전무함</span>
+<span class="kd">public</span> <span class="n">with</span> <span class="n">sharing</span> <span class="kd">class</span> <span class="nc">BadOrderAction</span> <span class="o">{</span>
+    
+    <span class="nd">@InvocableMethod</span><span class="o">(</span><span class="n">label</span><span class="o">=</span><span class="err">'</span><span class="nc">Update</span> <span class="nc">Order</span><span class="err">'</span> <span class="n">description</span><span class="o">=</span><span class="err">'</span><span class="n">주문을</span> <span class="n">수정합니다</span><span class="o">.</span><span class="err">'</span><span class="o">)</span>
+    <span class="kd">public</span> <span class="kd">static</span> <span class="nc">List</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span> <span class="nf">execute</span><span class="o">(</span><span class="nc">List</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span> <span class="n">inputData</span><span class="o">)</span> <span class="o">{</span>
+        <span class="c1">// [안티 패턴 1] 단일 String 리스트로 받아 JSON 파싱 시도 (LLM 환각 시 파싱 에러 발생)</span>
+        <span class="c1">// [안티 패턴 2] 인자 설명(Description)이 없어 LLM이 어떤 값을 넣어야 할지 모름</span>
+        <span class="nc">String</span> <span class="n">orderId</span> <span class="o">=</span> <span class="n">inputData</span><span class="o">[</span><span class="mi">0</span><span class="o">];</span>
+        
+        <span class="nc">Order</span> <span class="n">ord</span> <span class="o">=</span> <span class="o">[</span><span class="no">SELECT</span> <span class="nc">Id</span><span class="o">,</span> <span class="nc">Status</span> <span class="no">FROM</span> <span class="nc">Order</span> <span class="no">WHERE</span> <span class="nc">Id</span> <span class="o">=</span> <span class="o">:</span><span class="n">orderId</span> <span class="no">LIMIT</span> <span class="mi">1</span><span class="o">];</span>
+        <span class="n">ord</span><span class="o">.</span><span class="na">Status</span> <span class="o">=</span> <span class="err">'</span><span class="nc">Cancelled</span><span class="err">'</span><span class="o">;</span>
+        
+        <span class="c1">// [안티 패턴 3] Governor Limits 및 트랜잭션 롤백 대책 부재</span>
+        <span class="n">update</span> <span class="n">ord</span><span class="o">;</span> 
+        
+        <span class="k">return</span> <span class="k">new</span> <span class="nc">List</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;{</span><span class="err">'</span><span class="nc">Success</span><span class="err">'</span><span class="o">};</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</pre></table></code></div></div><h3 id="베스트-프랙티스-엄격한-타입-정의와-self-describing-스키마"><span class="me-2">베스트 프랙티스: 엄격한 타입 정의와 Self-Describing 스키마</span><a href="#베스트-프랙티스-엄격한-타입-정의와-self-describing-스키마" class="anchor text-muted"><i class="fas fa-hashtag"></i></a></h3><p>에이전트 추론 엔진은 메서드와 필드의 <code class="language-plaintext highlighter-rouge">description</code> 메타데이터를 프롬프트로 소비하여 파라미터를 매핑합니다. 따라서 <strong>세부적인 주석과 유효성 검증, 안전한 리턴 타입</strong>이 필수적입니다.</p><div class="language-java highlighter-rouge"><div class="code-header"> <span data-label-text="Java"><i class="fas fa-code fa-fw small"></i></span> <button aria-label="copy" data-title-succeed="복사되었습니다!"><i class="far fa-clipboard"></i></button></div><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91
+92
+93
+94
+95
+96
+97
+98
+99
+100
+101
+102
+103
+104
+105
+106
+107
+108
+109
+110
+111
+112
+113
+114
+115
+116
+117
+</pre><td class="rouge-code"><pre><span class="cm">/**
+ * @description 에이전트가 고객의 주문 배송지를 변경할 때 호출하는 Invocable Action
+ */</span>
+<span class="kd">public</span> <span class="n">with</span> <span class="n">sharing</span> <span class="kd">class</span> <span class="nc">OrderAddressUpdateAction</span> <span class="o">{</span>
+
+    <span class="c1">// 1. LLM이 이해하기 쉬운 명확한 Wrapper 클래스 정의</span>
+    <span class="kd">public</span> <span class="kd">class</span> <span class="nc">Request</span> <span class="o">{</span>
+        <span class="nd">@InvocableVariable</span><span class="o">(</span>
+            <span class="n">label</span><span class="o">=</span><span class="err">'</span><span class="nc">Order</span> <span class="nc">Record</span> <span class="no">ID</span><span class="err">'</span> 
+            <span class="n">description</span><span class="o">=</span><span class="err">'</span><span class="mi">18</span><span class="n">자리</span> <span class="nc">Salesforce</span> <span class="nc">Order</span> <span class="nc">Record</span> <span class="nf">ID</span> <span class="o">(</span><span class="nl">예:</span> <span class="mi">801</span><span class="n">xxxxxxxxxxxxAAA</span><span class="o">)</span><span class="err">'</span> 
+            <span class="n">required</span><span class="o">=</span><span class="kc">true</span>
+        <span class="o">)</span>
+        <span class="kd">public</span> <span class="nc">Id</span> <span class="n">orderId</span><span class="o">;</span>
+
+        <span class="nd">@InvocableVariable</span><span class="o">(</span>
+            <span class="n">label</span><span class="o">=</span><span class="err">'</span><span class="nc">New</span> <span class="nc">Shipping</span> <span class="nc">Street</span><span class="err">'</span> 
+            <span class="n">description</span><span class="o">=</span><span class="err">'</span><span class="n">고객이</span> <span class="n">요청한</span> <span class="n">새로운</span> <span class="n">도로명</span><span class="o">/</span><span class="n">지번</span> <span class="n">주소</span><span class="err">'</span> 
+            <span class="n">required</span><span class="o">=</span><span class="kc">true</span>
+        <span class="o">)</span>
+        <span class="kd">public</span> <span class="nc">String</span> <span class="n">newStreet</span><span class="o">;</span>
+
+        <span class="nd">@InvocableVariable</span><span class="o">(</span>
+            <span class="n">label</span><span class="o">=</span><span class="err">'</span><span class="nc">New</span> <span class="nc">Postal</span> <span class="nc">Code</span><span class="err">'</span> 
+            <span class="n">description</span><span class="o">=</span><span class="err">'</span><span class="mi">5</span><span class="n">자리</span> <span class="n">우편번호</span><span class="err">'</span> 
+            <span class="n">required</span><span class="o">=</span><span class="kc">false</span>
+        <span class="o">)</span>
+        <span class="kd">public</span> <span class="nc">String</span> <span class="n">postalCode</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="kd">class</span> <span class="nc">Response</span> <span class="o">{</span>
+        <span class="nd">@InvocableVariable</span><span class="o">(</span><span class="n">label</span><span class="o">=</span><span class="err">'</span><span class="nc">Is</span> <span class="nc">Success</span><span class="err">'</span><span class="o">)</span>
+        <span class="kd">public</span> <span class="nc">Boolean</span> <span class="n">isSuccess</span><span class="o">;</span>
+
+        <span class="nd">@InvocableVariable</span><span class="o">(</span><span class="n">label</span><span class="o">=</span><span class="err">'</span><span class="nc">Message</span><span class="err">'</span><span class="o">)</span>
+        <span class="kd">public</span> <span class="nc">String</span> <span class="n">message</span><span class="o">;</span>
+
+        <span class="nd">@InvocableVariable</span><span class="o">(</span><span class="n">label</span><span class="o">=</span><span class="err">'</span><span class="nc">Updated</span> <span class="nc">Order</span> <span class="nc">Number</span><span class="err">'</span><span class="o">)</span>
+        <span class="kd">public</span> <span class="nc">String</span> <span class="n">orderNumber</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="nd">@InvocableMethod</span><span class="o">(</span>
+        <span class="n">label</span><span class="o">=</span><span class="err">'</span><span class="nc">Update</span> <span class="nc">Order</span> <span class="nc">Shipping</span> <span class="nc">Address</span><span class="err">'</span> 
+        <span class="n">description</span><span class="o">=</span><span class="err">'</span><span class="n">주문의</span> <span class="n">배송지</span> <span class="n">주소를</span> <span class="n">변경합니다</span><span class="o">.</span> <span class="n">주문</span> <span class="n">상태가</span> <span class="nc">Activated</span><span class="o">(</span><span class="n">활성</span><span class="o">)</span> <span class="n">이전인</span> <span class="nc">Draft</span> <span class="n">상태에서만</span> <span class="n">변경이</span> <span class="n">허용됩니다</span><span class="o">.</span><span class="err">'</span>
+    <span class="o">)</span>
+    <span class="kd">public</span> <span class="kd">static</span> <span class="nc">List</span><span class="o">&lt;</span><span class="nc">Response</span><span class="o">&gt;</span> <span class="nf">execute</span><span class="o">(</span><span class="nc">List</span><span class="o">&lt;</span><span class="nc">Request</span><span class="o">&gt;</span> <span class="n">requests</span><span class="o">)</span> <span class="o">{</span>
+        <span class="nc">List</span><span class="o">&lt;</span><span class="nc">Response</span><span class="o">&gt;</span> <span class="n">responses</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">List</span><span class="o">&lt;</span><span class="nc">Response</span><span class="o">&gt;();</span>
+
+        <span class="k">if</span> <span class="o">(</span><span class="n">requests</span> <span class="o">==</span> <span class="kc">null</span> <span class="o">||</span> <span class="n">requests</span><span class="o">.</span><span class="na">isEmpty</span><span class="o">())</span> <span class="o">{</span>
+            <span class="k">return</span> <span class="n">responses</span><span class="o">;</span>
+        <span class="o">}</span>
+
+        <span class="c1">// Governor Limits 대비: Invocable은 항상 Bulk 요청(List) 구조로 수신됨</span>
+        <span class="nc">Set</span><span class="o">&lt;</span><span class="nc">Id</span><span class="o">&gt;</span> <span class="n">orderIds</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Set</span><span class="o">&lt;</span><span class="nc">Id</span><span class="o">&gt;();</span>
+        <span class="k">for</span> <span class="o">(</span><span class="nc">Request</span> <span class="n">req</span> <span class="o">:</span> <span class="n">requests</span><span class="o">)</span> <span class="o">{</span>
+            <span class="k">if</span> <span class="o">(</span><span class="n">req</span><span class="o">.</span><span class="na">orderId</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span> <span class="o">{</span>
+                <span class="n">orderIds</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">req</span><span class="o">.</span><span class="na">orderId</span><span class="o">);</span>
+            <span class="o">}</span>
+        <span class="o">}</span>
+
+        <span class="c1">// USER_MODE 적용을 통한 FLS 및 Sharing Rules 보장</span>
+        <span class="nc">Map</span><span class="o">&lt;</span><span class="nc">Id</span><span class="o">,</span> <span class="nc">Order</span><span class="o">&gt;</span> <span class="n">orderMap</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Map</span><span class="o">&lt;</span><span class="nc">Id</span><span class="o">,</span> <span class="nc">Order</span><span class="o">&gt;([</span>
+            <span class="no">SELECT</span> <span class="nc">Id</span><span class="o">,</span> <span class="nc">OrderNumber</span><span class="o">,</span> <span class="nc">Status</span><span class="o">,</span> <span class="nc">ShippingStreet</span><span class="o">,</span> <span class="nc">ShippingPostalCode</span>
+            <span class="no">FROM</span> <span class="nc">Order</span>
+            <span class="no">WHERE</span> <span class="nc">Id</span> <span class="no">IN</span> <span class="o">:</span><span class="n">orderIds</span>
+            <span class="no">WITH</span> <span class="no">USER_MODE</span>
+        <span class="o">]);</span>
+
+        <span class="nc">Savepoint</span> <span class="n">sp</span> <span class="o">=</span> <span class="nc">Database</span><span class="o">.</span><span class="na">setSavepoint</span><span class="o">();</span>
+
+        <span class="k">try</span> <span class="o">{</span>
+            <span class="nc">List</span><span class="o">&lt;</span><span class="nc">Order</span><span class="o">&gt;</span> <span class="n">ordersToUpdate</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">List</span><span class="o">&lt;</span><span class="nc">Order</span><span class="o">&gt;();</span>
+
+            <span class="k">for</span> <span class="o">(</span><span class="nc">Request</span> <span class="n">req</span> <span class="o">:</span> <span class="n">requests</span><span class="o">)</span> <span class="o">{</span>
+                <span class="nc">Response</span> <span class="n">res</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Response</span><span class="o">();</span>
+                <span class="nc">Order</span> <span class="n">targetOrder</span> <span class="o">=</span> <span class="n">orderMap</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="n">req</span><span class="o">.</span><span class="na">orderId</span><span class="o">);</span>
+
+                <span class="c1">// 비즈니스 밸리데이션: 이미 배송 중이거나 완료된 주문 변경 차단</span>
+                <span class="k">if</span> <span class="o">(</span><span class="n">targetOrder</span> <span class="o">==</span> <span class="kc">null</span><span class="o">)</span> <span class="o">{</span>
+                    <span class="n">res</span><span class="o">.</span><span class="na">isSuccess</span> <span class="o">=</span> <span class="kc">false</span><span class="o">;</span>
+                    <span class="n">res</span><span class="o">.</span><span class="na">message</span> <span class="o">=</span> <span class="err">'</span><span class="n">해당</span> <span class="n">주문을</span> <span class="n">찾을</span> <span class="n">수</span> <span class="n">없습니다</span><span class="o">.</span><span class="err">'</span><span class="o">;</span>
+                <span class="o">}</span> <span class="k">else</span> <span class="k">if</span> <span class="o">(</span><span class="n">targetOrder</span><span class="o">.</span><span class="na">Status</span> <span class="o">==</span> <span class="err">'</span><span class="nc">Activated</span><span class="err">'</span> <span class="o">||</span> <span class="n">targetOrder</span><span class="o">.</span><span class="na">Status</span> <span class="o">==</span> <span class="err">'</span><span class="nc">Shipped</span><span class="err">'</span><span class="o">)</span> <span class="o">{</span>
+                    <span class="n">res</span><span class="o">.</span><span class="na">isSuccess</span> <span class="o">=</span> <span class="kc">false</span><span class="o">;</span>
+                    <span class="n">res</span><span class="o">.</span><span class="na">message</span> <span class="o">=</span> <span class="err">'</span><span class="n">이미</span> <span class="n">배송</span> <span class="n">준비</span> <span class="n">중이거나</span> <span class="n">출고된</span> <span class="n">주문은</span> <span class="n">에이전트가</span> <span class="n">주소를</span> <span class="n">변경할</span> <span class="n">수</span> <span class="n">없습니다</span><span class="o">.</span> <span class="n">상담원</span> <span class="n">연결이</span> <span class="n">필요합니다</span><span class="o">.</span><span class="err">'</span><span class="o">;</span>
+                    <span class="n">res</span><span class="o">.</span><span class="na">orderNumber</span> <span class="o">=</span> <span class="n">targetOrder</span><span class="o">.</span><span class="na">OrderNumber</span><span class="o">;</span>
+                <span class="o">}</span> <span class="k">else</span> <span class="o">{</span>
+                    <span class="n">targetOrder</span><span class="o">.</span><span class="na">ShippingStreet</span> <span class="o">=</span> <span class="n">req</span><span class="o">.</span><span class="na">newStreet</span><span class="o">;</span>
+                    <span class="k">if</span> <span class="o">(</span><span class="nc">String</span><span class="o">.</span><span class="na">isNotBlank</span><span class="o">(</span><span class="n">req</span><span class="o">.</span><span class="na">postalCode</span><span class="o">))</span> <span class="o">{</span>
+                        <span class="n">targetOrder</span><span class="o">.</span><span class="na">ShippingPostalCode</span> <span class="o">=</span> <span class="n">req</span><span class="o">.</span><span class="na">postalCode</span><span class="o">;</span>
+                    <span class="o">}</span>
+                    <span class="n">ordersToUpdate</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">targetOrder</span><span class="o">);</span>
+
+                    <span class="n">res</span><span class="o">.</span><span class="na">isSuccess</span> <span class="o">=</span> <span class="kc">true</span><span class="o">;</span>
+                    <span class="n">res</span><span class="o">.</span><span class="na">message</span> <span class="o">=</span> <span class="err">'</span><span class="n">배송지</span> <span class="n">주소가</span> <span class="n">성공적으로</span> <span class="n">변경되었습니다</span><span class="o">.</span><span class="err">'</span><span class="o">;</span>
+                    <span class="n">res</span><span class="o">.</span><span class="na">orderNumber</span> <span class="o">=</span> <span class="n">targetOrder</span><span class="o">.</span><span class="na">OrderNumber</span><span class="o">;</span>
+                <span class="o">}</span>
+                <span class="n">responses</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">res</span><span class="o">);</span>
+            <span class="o">}</span>
+
+            <span class="k">if</span> <span class="o">(!</span><span class="n">ordersToUpdate</span><span class="o">.</span><span class="na">isEmpty</span><span class="o">())</span> <span class="o">{</span>
+                <span class="nc">Database</span><span class="o">.</span><span class="na">update</span><span class="o">(</span><span class="n">ordersToUpdate</span><span class="o">,</span> <span class="nc">AccessLevel</span><span class="o">.</span><span class="na">USER_MODE</span><span class="o">);</span>
+            <span class="o">}</span>
+
+        <span class="o">}</span> <span class="k">catch</span> <span class="o">(</span><span class="nc">Exception</span> <span class="n">ex</span><span class="o">)</span> <span class="o">{</span>
+            <span class="nc">Database</span><span class="o">.</span><span class="na">rollback</span><span class="o">(</span><span class="n">sp</span><span class="o">);</span>
+            <span class="c1">// 에러 발생 시에도 빈 응답을 던지지 않고 LLM이 상황을 파악할 수 있는 에러 응답 반환</span>
+            <span class="n">responses</span><span class="o">.</span><span class="na">clear</span><span class="o">();</span>
+            <span class="k">for</span> <span class="o">(</span><span class="nc">Request</span> <span class="n">req</span> <span class="o">:</span> <span class="n">requests</span><span class="o">)</span> <span class="o">{</span>
+                <span class="nc">Response</span> <span class="n">errRes</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Response</span><span class="o">();</span>
+                <span class="n">errRes</span><span class="o">.</span><span class="na">isSuccess</span> <span class="o">=</span> <span class="kc">false</span><span class="o">;</span>
+                <span class="n">errRes</span><span class="o">.</span><span class="na">message</span> <span class="o">=</span> <span class="err">'</span><span class="n">시스템</span> <span class="n">오류로</span> <span class="n">주소</span> <span class="n">변경에</span> <span class="nl">실패했습니다:</span> <span class="err">'</span> <span class="o">+</span> <span class="n">ex</span><span class="o">.</span><span class="na">getMessage</span><span class="o">();</span>
+                <span class="n">responses</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">errRes</span><span class="o">);</span>
+            <span class="o">}</span>
+        <span class="o">}</span>
+
+        <span class="k">return</span> <span class="n">responses</span><span class="o">;</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</pre></table></code></div></div><h3 id="코드-주요-포인트"><span class="me-2">코드 주요 포인트</span><a href="#코드-주요-포인트" class="anchor text-muted"><i class="fas fa-hashtag"></i></a></h3><ol><li><strong><code class="language-plaintext highlighter-rouge">@InvocableVariable</code>의 <code class="language-plaintext highlighter-rouge">description</code> 상세화</strong>: Reasoning Engine은 이 설명을 읽고 고객 발화 중 어떤 토큰을 <code class="language-plaintext highlighter-rouge">newStreet</code>에 매핑할지 결정합니다. 설명이 부실하면 파라미터 누락이 빈번해집니다.<li><strong>명시적 거부(Graceful Degradation)</strong>: <code class="language-plaintext highlighter-rouge">targetOrder.Status == 'Shipped'</code> 조건처럼, 처리할 수 없는 비즈니스 조건에 직면했을 때 예외를 터뜨리지 않고 <code class="language-plaintext highlighter-rouge">res.isSuccess = false</code>와 함께 사유를 LLM에게 반환합니다. 이를 통해 LLM은 “배송이 시작되어 직접 변경이 어렵습니다. 전담 상담원에게 전달해 드릴까요?”라는 자연스러운 대안을 제시하게 됩니다.<li><strong><code class="language-plaintext highlighter-rouge">AccessLevel.USER_MODE</code> 강제</strong>: AI 에이전트가 로그인한 Context 사용자의 CRUD/FLS 권한을 위반하지 않도록 방어합니다.</ol><hr /><h2 id="4-rag-및-prompt-template-최적화-환각hallucination-억제"><span class="me-2">4. RAG 및 Prompt Template 최적화: 환각(Hallucination) 억제</span><a href="#4-rag-및-prompt-template-최적화-환각hallucination-억제" class="anchor text-muted"><i class="fas fa-hashtag"></i></a></h2><p>Agentforce 내 Prompt Builder에서 CRM 데이터를 참조할 때는 무조건 많은 필드를 밀어 넣는 것이 능사가 아닙니다. 컨텍스트 윈도우가 오염되면 LLM은 엉뚱한 필드 값을 정답으로 착각합니다.</p><h3 id="그라운딩grounding-설계-원칙"><span class="me-2">그라운딩(Grounding) 설계 원칙</span><a href="#그라운딩grounding-설계-원칙" class="anchor text-muted"><i class="fas fa-hashtag"></i></a></h3><ul><li><strong>필드 최소화</strong>: <code class="language-plaintext highlighter-rouge">Contact</code> 객체를 참조할 때 고객의 단순 문의 대응이라면 이름, 고객 등급, 최근 구매 내역 요약 필드만 주입하고 민감 데이터나 불필요한 시스템 감사 필드는 제외합니다.<li><strong>Data Cloud Search Index 활용</strong>: 비정형 지식(Knowledge Base PDF 등)은 Data Cloud의 Hybrid Search(키워드 BM25 + 벡터 시맨틱 검색)를 통해 상위 청크 3~5개만 발췌하여 프롬프트의 Context 영역에 주입합니다.</ul><div class="language-markdown highlighter-rouge"><div class="code-header"> <span data-label-text="Markdown"><i class="fas fa-code fa-fw small"></i></span> <button aria-label="copy" data-title-succeed="복사되었습니다!"><i class="far fa-clipboard"></i></button></div><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+</pre><td class="rouge-code"><pre><span class="c">&lt;!-- Prompt Template 실무 작성 예시 --&gt;</span>
+You are a professional customer support agent for Enterprise Co.
+Answer the customer's question based strictly on the provided Grounding Context below.
+
+[Context]
+Customer Name: {!$Input:Contact.Name}
+Tier: {!$Input:Contact.Customer_Tier__c}
+Recent Knowledge Articles: {!$Grounding:Knowledge_Chunk_Vector}
+
+[Instructions]
+<span class="p">1.</span> If the answer cannot be found directly in [Context], state clearly: "해당 정보는 확인되지 않습니다. 상담원에게 문의해 주세요."
+<span class="p">2.</span> Do NOT invent policies, numbers, or dates not explicitly stated in [Context].
+<span class="p">3.</span> Maintain an empathetic, professional business tone (한국어 존칭 존중).
+</pre></table></code></div></div><hr /><h2 id="5-실무-거버넌스-및-운영-체크리스트"><span class="me-2">5. 실무 거버넌스 및 운영 체크리스트</span><a href="#5-실무-거버넌스-및-운영-체크리스트" class="anchor text-muted"><i class="fas fa-hashtag"></i></a></h2><p>AI 에이전트는 기존 Apex 트리거보다 런타임 예측 가능성이 떨어집니다. 따라서 배포 전 다음 거버넌스 한계치와 모니터링 체계를 확보해야 합니다.</p><div class="table-wrapper"><table><thead><tr><th style="text-align: left">영역<th style="text-align: left">점검 항목<th style="text-align: left">실무 권장 기준<tbody><tr><td style="text-align: left"><strong>Governor Limits</strong><td style="text-align: left">Apex Action 실행 시간<td style="text-align: left">외부 HTTP Callout 포함 시 타임아웃 10초 이내 엄수 (Agent 세션 타임아웃 방지)<tr><td style="text-align: left"><strong>API Limits</strong><td style="text-align: left">LLM 토큰 소모량<td style="text-align: left">프롬프트 당 최대 4,000 토큰 이내로 Grounding 데이터 슬라이싱<tr><td style="text-align: left"><strong>Fallback</strong><td style="text-align: left">Action 실패 시 라우팅<td style="text-align: left">2회 연속 액션 실패 또는 의도 파악 불가 시 Omni-Channel 상담원 자동 이관<tr><td style="text-align: left"><strong>Security</strong><td style="text-align: left">권한 분리<td style="text-align: left">Agent 실행 유저는 전용 Integration User Profile(최소 권한) 부여</table></div><blockquote class="prompt-tip"><p><strong>실무 팁 (Prompt Evaluation)</strong><br /> 에이전트를 프로덕션에 배포하기 전에 최소 100건의 과거 실제 상담 인입 케이스(골든 데이터셋)를 구축하세요. Salesforce Einstein Studio의 평가(Evaluation) 툴 또는 커스텀 Apex 테스트 러너를 통해 <strong>지시 준수율(Instruction Following Rate)</strong>과 <strong>Action 정확도(Tool Call Accuracy)</strong>가 95% 이상 나오는지 회귀 테스트를 거쳐야 배포 후 발생하는 트랜잭션 오류를 막을 수 있습니다.</p></blockquote><hr /><h2 id="6-요약"><span class="me-2">6. 요약</span><a href="#6-요약" class="anchor text-muted"><i class="fas fa-hashtag"></i></a></h2><p>Agentforce를 필두로 한 차세대 CRM AI 아키텍처는 프롬프트 엔지니어링만을 의미하지 않습니다.</p><ol><li><strong>Reasoning Engine</strong>을 이해하고, 모호한 자연어를 정형화된 비즈니스 트랜잭션으로 변환하는 <strong>명확한 Invocable Action 인터페이스</strong>를 구축해야 합니다.<li><strong>Einstein Trust Layer</strong>와 <strong>USER_MODE</strong> 데이터베이스 접근을 통해 엔터프라이즈 보안 및 컴플라이언스를 보장해야 합니다.<li>RAG 파이프라인에서 컨텍스트 노이즈를 제거하고, 명시적 실패 처리(Graceful Degradation)를 구현해야 신뢰할 수 있는 에이전트 시스템이 완성됩니다.</ol></div><div class="post-tail-wrapper text-muted"><div class="post-meta mb-3"> <i class="far fa-folder-open fa-fw me-1"></i> <a href="/pr-preview/pr-20/categories/it-cloud/">IT & Cloud</a>, <a href="/pr-preview/pr-20/categories/ai-architecture/">AI & Architecture</a></div><div class="post-tags"> <i class="fa fa-tags fa-fw me-1"></i> <a href="/pr-preview/pr-20/tags/agentforce/" class="post-tag no-text-decoration" >agentforce</a> <a href="/pr-preview/pr-20/tags/ai-agent/" class="post-tag no-text-decoration" >ai-agent</a> <a href="/pr-preview/pr-20/tags/rag/" class="post-tag no-text-decoration" >rag</a> <a href="/pr-preview/pr-20/tags/llm/" class="post-tag no-text-decoration" >llm</a> <a href="/pr-preview/pr-20/tags/enterprise-ai/" class="post-tag no-text-decoration" >enterprise-ai</a></div><div class=" post-tail-bottom d-flex justify-content-between align-items-center mt-5 pb-2 " ><div class="license-wrapper"> 이 기사는 저작권자의 <a href="https://creativecommons.org/licenses/by/4.0/"> CC BY 4.0 </a> 라이센스를 따릅니다.</div><div class="share-wrapper d-flex align-items-center"> <span class="share-label text-muted">공유하기</span> <span class="share-icons"> <a href="https://twitter.com/intent/tweet?text=%EC%97%94%ED%84%B0%ED%94%84%EB%9D%BC%EC%9D%B4%EC%A6%88%20AI%20%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8%20%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98:%20Salesforce%20Agentforce%EC%99%80%20RAG%20%EA%B8%B0%EB%B0%98%20%EC%8B%A4%EB%AC%B4%20%EC%84%A4%EA%B3%84%20-%20AI%20&%20Agent%20Engineering%20#1%20-%20Pragmatic%20Dev%20Note&url=https%3A%2F%2Ftaeyeonimda.github.io%2Fpr-preview%2Fpr-20%2Fposts%2Fsalesforce-agentforce-and-llm-rag-enterprise-architecture%2F" target="_blank" rel="noopener" data-bs-toggle="tooltip" data-bs-placement="top" title="Twitter" aria-label="Twitter"> <i class="fa-fw fa-brands fa-square-x-twitter"></i> </a> <a href="https://www.facebook.com/sharer/sharer.php?title=%EC%97%94%ED%84%B0%ED%94%84%EB%9D%BC%EC%9D%B4%EC%A6%88%20AI%20%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8%20%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98:%20Salesforce%20Agentforce%EC%99%80%20RAG%20%EA%B8%B0%EB%B0%98%20%EC%8B%A4%EB%AC%B4%20%EC%84%A4%EA%B3%84%20-%20AI%20&%20Agent%20Engineering%20#1%20-%20Pragmatic%20Dev%20Note&u=https%3A%2F%2Ftaeyeonimda.github.io%2Fpr-preview%2Fpr-20%2Fposts%2Fsalesforce-agentforce-and-llm-rag-enterprise-architecture%2F" target="_blank" rel="noopener" data-bs-toggle="tooltip" data-bs-placement="top" title="Facebook" aria-label="Facebook"> <i class="fa-fw fab fa-facebook-square"></i> </a> <a href="https://t.me/share/url?url=https%3A%2F%2Ftaeyeonimda.github.io%2Fpr-preview%2Fpr-20%2Fposts%2Fsalesforce-agentforce-and-llm-rag-enterprise-architecture%2F&text=%EC%97%94%ED%84%B0%ED%94%84%EB%9D%BC%EC%9D%B4%EC%A6%88%20AI%20%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8%20%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98:%20Salesforce%20Agentforce%EC%99%80%20RAG%20%EA%B8%B0%EB%B0%98%20%EC%8B%A4%EB%AC%B4%20%EC%84%A4%EA%B3%84%20-%20AI%20&%20Agent%20Engineering%20#1%20-%20Pragmatic%20Dev%20Note" target="_blank" rel="noopener" data-bs-toggle="tooltip" data-bs-placement="top" title="Telegram" aria-label="Telegram"> <i class="fa-fw fab fa-telegram"></i> </a> <button id="copy-link" aria-label="Copy link" class="btn small" data-bs-toggle="tooltip" data-bs-placement="top" title="링크 복사하기" data-title-succeed="링크가 복사되었습니다!" > <i class="fa-fw fas fa-link pe-none fs-6"></i> </button> </span></div></div></div></article></main><aside aria-label="Panel" id="panel-wrapper" class="col-xl-3 ps-2 text-muted"><div class="access"><section id="access-lastmod"><h2 class="panel-heading">최근 업데이트</h2><ul class="content list-unstyled ps-0 pb-1 ms-1 mt-2"><li class="text-truncate lh-lg"> <a href="/pr-preview/pr-20/posts/salesforce-agentforce-and-llm-rag-enterprise-architecture/">엔터프라이즈 AI 에이전트 아키텍처: Salesforce Agentforce와 RAG 기반 실무 설계 - AI & Agent Engineering #1</a><li class="text-truncate lh-lg"> <a href="/pr-preview/pr-20/posts/slack-claude-code-salesforce-aiforce/">Slack · Claude Code · Salesforce 연동: MCP와 Pub/Sub API를 활용한 실무 AI 에이전트 구축 가이드</a><li class="text-truncate lh-lg"> <a href="/pr-preview/pr-20/posts/safer-ai-agents-with-mcp-identity-access-and/">Salesforce Hosted MCP vs REST API: 안전한 AI 에이전트 연동 아키텍처와 보안 거버넌스</a><li class="text-truncate lh-lg"> <a href="/pr-preview/pr-20/posts/salesforce-lwc-wire-service-vs-imperative-apex-caching/">LWC 데이터 바인딩 심층 분석: @wire 서비스 vs Imperative Apex와 refreshApex 캐시 전략</a><li class="text-truncate lh-lg"> <a href="/pr-preview/pr-20/posts/what-s-new-in-agent-script-for-winter/">Salesforce Agent Script Winter ’27 주요 업데이트: 안전성 분류 튜닝과 리트리버 액션 실무 가이드</a></ul></section><section><h2 class="panel-heading">인기 태그</h2><div class="d-flex flex-wrap mt-3 mb-1 me-3"> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-20/tags/salesforce/">salesforce</a> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-20/tags/lwc/">lwc</a> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-20/tags/agentforce/">agentforce</a> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-20/tags/architecture/">architecture</a> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-20/tags/best-practices/">best-practices</a> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-20/tags/ai-agent/">ai-agent</a> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-20/tags/ai-agents/">ai-agents</a> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-20/tags/governor-limits/">governor-limits</a> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-20/tags/mcp/">mcp</a> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-20/tags/agent-script/">agent-script</a></div></section></div><div class="toc-border-cover z-3"></div><section id="toc-wrapper" class="invisible position-sticky ps-0 pe-4 pb-4"><h2 class="panel-heading ps-3 pb-2 mb-0">바로가기</h2><nav id="toc"></nav></section></aside></div><div class="row"><div id="tail-wrapper" class="col-12 col-lg-11 col-xl-9 px-md-4"><aside id="related-posts" aria-labelledby="related-label"><h3 class="mb-4" id="related-label">관련된 글</h3><nav class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4 mb-4"><article class="col"> <a href="/pr-preview/pr-20/posts/what-s-new-in-agent-script-for-winter/" class="post-preview card h-100"><div class="card-body"> <time data-ts="1797358930" data-df="YYYY/MM/DD" > 2026/12/16 </time><h4 class="pt-0 my-2">Salesforce Agent Script Winter ’27 주요 업데이트: 안전성 분류 튜닝과 리트리버 액션 실무 가이드</h4><div class="text-muted"><p>Salesforce Agent Script Winter '27 업데이트의 핵심인 안전성 분류 재정의, 프롬프트 템플릿 없는 리트리버 액션, 그리고 엔터프라이즈 실무 적용 방안을 해설합니다.</p></div></div></a></article><article class="col"> <a href="/pr-preview/pr-20/posts/headless-development-with-metadata-visualizer-and-live-preview/" class="post-preview card h-100"><div class="card-body"> <time data-ts="1796242111" data-df="YYYY/MM/DD" > 2026/12/03 </time><h4 class="pt-0 my-2">Salesforce 헤드리스 개발 혁신: 메타데이터 시각화와 실시간 프리뷰 활용법</h4><div class="text-muted"><p>Salesforce Headless Toolkit, Metadata Visualizer, Live Preview를 결합해 에이전트 기반 개발의 생산성을 높이고 UI 및 메타데이터 가시성을 확보하는 실무 가이드</p></div></div></a></article><article class="col"> <a href="/pr-preview/pr-20/posts/slack-claude-code-salesforce-aiforce/" class="post-preview card h-100"><div class="card-body"> <time data-ts="1798433426" data-df="YYYY/MM/DD" > 2026/12/28 </time><h4 class="pt-0 my-2">Slack · Claude Code · Salesforce 연동: MCP와 Pub/Sub API를 활용한 실무 AI 에이전트 구축 가이드</h4><div class="text-muted"><p>Slack과 Salesforce, AI를 연결하여 내부 업무 요청부터 담당자 지정, 일정 자동화까지 처리하는 에이전틱 아키텍처 구축법을 Salesforce MCP와 Pub/Sub API 실무 관점에서 해설합니다.</p></div></div></a></article></nav></aside><nav class="post-navigation d-flex justify-content-between" aria-label="Post Navigation"> <a href="/pr-preview/pr-20/posts/slack-claude-code-salesforce-aiforce/" class="btn btn-outline-primary" aria-label="이전 글" ><p>Slack · Claude Code · Salesforce 연동: MCP와 Pub/Sub API를 활용한 실무 AI 에이전트 구축 가이드</p></a><div class="btn btn-outline-primary disabled" aria-label="다음 글"><p>-</p></div></nav><footer aria-label="Site Info" class=" d-flex flex-column justify-content-center text-muted flex-lg-row justify-content-lg-between align-items-lg-center pb-lg-3 " ><p>© <time>2027</time> <a href="https://github.com/taeyeonimda">Pragmatic Dev</a>. <span data-bs-toggle="tooltip" data-bs-placement="top" title="명시되지 않는 한 이 사이트의 블로그 게시물은 작성자의 Creative Commons Attribution 4.0 International(CC BY 4.0) 라이선스에 따라 사용이 허가되었습니다." >일부 권리 보유</span></p><p>Powered by <a href="https://jekyllrb.com" target="_blank" rel="noopener">Jekyll</a> with <a data-bs-toggle="tooltip" data-bs-placement="top" title="v7.4.1" href="https://github.com/cotes2020/jekyll-theme-chirpy" target="_blank" rel="noopener" >Chirpy</a> theme</p></footer></div></div><div id="search-result-wrapper" class="d-flex justify-content-center d-none"><div class="col-11 content"><div id="search-hints"><section><h2 class="panel-heading">인기 태그</h2><div class="d-flex flex-wrap mt-3 mb-1 me-3"> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-20/tags/salesforce/">salesforce</a> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-20/tags/lwc/">lwc</a> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-20/tags/agentforce/">agentforce</a> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-20/tags/architecture/">architecture</a> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-20/tags/best-practices/">best-practices</a> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-20/tags/ai-agent/">ai-agent</a> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-20/tags/ai-agents/">ai-agents</a> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-20/tags/governor-limits/">governor-limits</a> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-20/tags/mcp/">mcp</a> <a class="post-tag btn btn-outline-primary" href="/pr-preview/pr-20/tags/agent-script/">agent-script</a></div></section></div><div id="search-results" class="d-flex flex-wrap justify-content-center text-muted mt-3"></div></div></div></div><aside aria-label="Scroll to Top"> <button id="back-to-top" type="button" class="btn btn-lg btn-box-shadow"> <i class="fas fa-angle-up"></i> </button></aside></div><div id="mask" class="d-none position-fixed w-100 h-100 z-1"></div><script> document.addEventListener('DOMContentLoaded', () => { SimpleJekyllSearch({ searchInput: document.getElementById('search-input'), resultsContainer: document.getElementById('search-results'), json: '/pr-preview/pr-20/assets/js/data/search.json', searchResultTemplate: '<article class="px-1 px-sm-2 px-lg-4 px-xl-0"><header><h2><a href="{url}">{title}</a></h2><div class="post-meta d-flex flex-column flex-sm-row text-muted mt-1 mb-1"> {categories} {tags}</div></header><p>{content}</p></article>', noResultsText: '<p class="mt-5">검색 결과가 없습니다.</p>', templateMiddleware: function(prop, value, template) { if (prop === 'categories') { if (value === '') { return `${value}`; } else { return `<div class="me-sm-4"><i class="far fa-folder fa-fw"></i>${value}</div>`; } } if (prop === 'tags') { if (value === '') { return `${value}`; } else { return `<div><i class="fa fa-tag fa-fw"></i>${value}</div>`; } } } }); }); </script>
